@@ -72,8 +72,9 @@ export function mount(root, ctx) {
 
   root.replaceChildren(h('div', { class: 'screen' },
     h('div', { class: 'page-title' }, h('h1', {}, 'Impostazioni')),
-    h('label', { class: 'card switch' }, h('span', {}, 'Suoni e vibrazione'), sound),
-    h('label', { class: 'card' }, h('span', {}, 'Volume dei suoni'), vol),
+    h('section', { class: 'panel rows' },
+      h('label', { class: 'row-item switch' }, h('span', {}, 'Suoni e vibrazione'), sound),
+      h('label', { class: 'row-item' }, h('span', {}, 'Volume dei suoni'), vol)),
     h('div', { class: 'card' },
       h('h2', {}, 'Backup dei dati'),
       h('p', { class: 'small' }, 'I progressi stanno solo su questo telefono. Esporta un file prima di cambiare telefono o cancellare i dati del browser.'),

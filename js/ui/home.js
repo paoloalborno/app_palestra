@@ -30,13 +30,12 @@ function coachLine(profile, next, ip, now) {
   return 'Oggi tocca alla sessione ' + next + '.';
 }
 
-function levelCard(profile) {
+function levelBlock(profile) {
   const lv = levelForXp(profile.xp);
   const open = unlockedAt(lv.level);
-  const framed = open.some(u => u.kind === 'frame' && u.id === 'oro');
   const extra = open.some(u => u.kind === 'title' && u.id === 'costante');
   const name = document.body.dataset.profile;
-  return h('section', { class: 'level' + (framed ? ' frame-oro' : ''), 'aria-label': 'Livello ' + lv.level },
+  return h('div', { class: 'pblock level', 'aria-label': 'Livello ' + lv.level },
     ring({ value: lv.into, max: lv.needed, size: 92, stroke: 5 },
       h('span', { class: 'ring-lv' }, 'Livello'), h('span', { class: 'ring-num' }, String(lv.level))),
     h('div', { class: 'level-body' },
@@ -45,25 +44,25 @@ function levelCard(profile) {
       h('small', {}, h('b', {}, lv.into), ' / ' + lv.needed + ' XP · livello ' + (lv.level + 1) + ' tra ' + (lv.needed - lv.into) + ' XP')));
 }
 
-function weekCard(profile, now) {
+function weekBlock(profile, now) {
   const ws = weekStart(now);
   const st = weekStatus(profile, ws);
   const w = profile.weekly;
   const pill = (ok, id) => h('div', { class: 'wk-pill' + (ok ? ' on' : '') },
     h('span', { class: 'wk-dot' }, ok ? icon('check', { size: 14, stroke: 3 }) : id), 'Sessione ' + id);
-  return h('section', { class: 'panel' },
+  return h('div', { class: 'pblock' },
     h('div', { class: 'ph' }, h('h2', {}, 'Questa settimana'),
       h('div', { class: 'streak', title: 'Settimane perfette di fila' }, icon('flame', { size: 20 }), w.streak)),
     h('div', { class: 'wk' }, pill(st.A, 'A'), pill(st.B, 'B')),
     w.shields ? h('div', { class: 'small' }, icon('shield', { size: 15 }), ' Scudo pronto: copre una settimana di pausa') : null);
 }
 
-function cycleCard(profile, ctx, now) {
+function cycleBlock(profile, ctx, now) {
   const name = ctx.route.params.profile;
   const c = profile.cycles.find(x => !x.closedAt) || null;
   const go = () => ctx.nav('#/p/' + name + '/cycle');
   if (!c) {
-    return h('section', { class: 'panel' },
+    return h('div', { class: 'pblock' },
       h('h2', {}, 'Il mese'),
       h('p', { class: 'sub' }, '4 settimane, 8 sessioni: un traguardo da raggiungere.'),
       h('button', { class: 'btn', onclick: go }, 'Inizia il mese'));
@@ -71,12 +70,19 @@ function cycleCard(profile, ctx, now) {
   const { done, goal } = cycleProgress(profile, c);
   const canClose = cycleState(c, now) === 'ended' || done >= goal;
   const note = gentleNote(profile, c, now);
-  return h('section', { class: 'panel clickable', onclick: go },
+  return h('div', { class: 'pblock clickable', onclick: go },
     h('div', { class: 'ph' }, h('h2', {}, 'Il mese'), h('span', { class: 'display' }, done + '/' + goal)),
     h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: 'width:' + Math.min(100, Math.round((done / goal) * 100)) + '%' })),
     c.personalGoal ? h('div', { class: 'small' }, 'Obiettivo: ' + c.personalGoal) : null,
     note && h('div', { class: 'note' }, note),
     canClose && h('button', { class: 'btn primary', onclick: e => { e.stopPropagation(); go(); } }, 'Chiudi il mese'));
+}
+
+/** Livello, settimana e mese in un solo pannello, separati da linee sottili. */
+function progressPanel(profile, ctx, now) {
+  const framed = unlockedAt(levelForXp(profile.xp).level).some(u => u.kind === 'frame' && u.id === 'oro');
+  return h('section', { class: 'panel progress' + (framed ? ' frame-oro' : '') },
+    levelBlock(profile), weekBlock(profile, now), cycleBlock(profile, ctx, now));
 }
 
 function sessionTile(s, next, name, ctx) {
@@ -107,13 +113,12 @@ export function mount(root, ctx) {
       h('div', {}, h('div', { class: 'small' }, greeting(now)), h('h1', {}, name)),
       h('button', { class: 'emblem-btn', 'aria-label': 'Cambia profilo', onclick: () => ctx.nav('#/?change=1') }, mascot(name, { size: 34 }))),
     h('p', { class: 'lede' }, coachLine(profile, next, ip, now)),
-    levelCard(profile),
     ip && h('div', { class: 'resume' },
       h('button', { class: 'resume-main', onclick: () => ctx.nav('#/p/' + name + '/s/' + ip.sessionType) },
         h('span', { class: 'pulse' }), 'Riprendi la sessione ' + ip.sessionType + ' · ' + ip.doneIds.length + (ip.doneIds.length === 1 ? ' esercizio fatto' : ' esercizi fatti')),
       h('button', { class: 'resume-restart', id: 'restart', onclick: async () => { if (await restartSession(ctx, name)) mount(root, ctx); } }, 'Ricomincia da zero')),
     h('h2', { class: 'section' }, 'Allenamenti'),
     ...plan.sessions.map(s => sessionTile(s, next, name, ctx)),
-    weekCard(profile, now),
-    cycleCard(profile, ctx, now)));
+    h('h2', { class: 'section' }, 'I tuoi progressi'),
+    progressPanel(profile, ctx, now)));
 }
