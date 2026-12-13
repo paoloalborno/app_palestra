@@ -13,6 +13,7 @@ const VERDICT = {
   presto: 'Ancora presto per dirlo',
   sotto: "Un po' sotto: contano anche alimentazione e sonno",
   sopra: "Un po' sopra l'atteso",
+  oltre: "Più dell'atteso: ottimo ritmo, ascolta il tuo corpo",
 };
 const STEPS = [
   'Peso: una volta a settimana, al mattino a digiuno, dopo il bagno e con gli stessi vestiti.',
@@ -58,7 +59,7 @@ export function mount(root, ctx) {
       if (r.id === 'forza') { value = strengthChange(profile.sets, cycle ? cycle.startWeek : '0000-00-00'); ready = value !== null && done >= 2; }
       if (r.id === 'massa') return { expected: rangeText(r), result: '—', verdict: 'Non si misura bene a casa', plain: true };
       const text = value === null ? '—' : (r.id === 'forza' ? signed(value) + ' %' : signed(value) + ' ' + r.unit);
-      const verdict = judge({ ...r, ...expectedFor(r, done, goalSessions) }, value, ready);
+      const verdict = judge(r, value, ready);   // stesso intervallo mostrato in "Atteso"
       return { expected: rangeText(r), result: text, verdict: VERDICT[verdict], good: verdict === 'inLinea' };
     };
 

@@ -61,7 +61,7 @@ export function strengthChange(sets, sinceISO) {
 export function judge(row, value, ready) {
   if (!ready || !num(value)) return 'presto';
   const tol = row.tol ?? 0;
-  if (value < row.low - tol) return 'sotto';
+  if (value < row.low - tol) return row.low < 0 ? 'oltre' : 'sotto';   // se l'atteso è una discesa, scendere di più non è "sotto"
   if (value > row.high + tol) return 'sopra';
   return 'inLinea';
 }

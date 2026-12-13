@@ -74,3 +74,11 @@ test('countSessions: sessioni dentro il ciclo, anche senza peso; senza ciclo tut
   assert.equal(countSessions(profile, { startWeek: '2026-12-14' }), 2);
   assert.equal(countSessions(profile, null), 3);
 });
+
+test("judge: dove l'atteso è una discesa, scendere più del previsto non è 'sotto'", () => {
+  const peso = { low: -2, high: 0, tol: 1 };
+  assert.equal(judge(peso, -3.5, true), 'oltre');
+  assert.equal(judge(peso, 2, true), 'sopra');
+  const forza = { low: 5, high: 15, tol: 3 };
+  assert.equal(judge(forza, 1, true), 'sotto');
+});
