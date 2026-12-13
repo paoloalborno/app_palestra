@@ -12,18 +12,23 @@ const env = (nav = {}) => ({ AudioContext: FakeAudioContext, navigator: nav });
 
 test('cueForEvent: tabella degli eventi del player', () => {
   const m = t => cueForEvent({ type: t });
-  assert.equal(m('last3'), 'beep3');
+  assert.equal(m('last3'), 'count3');
+  assert.equal(cueForEvent({ type: 'last3', phase: 'work', n: 1 }), 'count1');
+  assert.equal(cueForEvent({ type: 'last3', phase: 'rest', n: 2 }), 'restCount2');
+  assert.equal(m('workStart'), 'go');
+  assert.equal(m('half'), 'half');
   assert.equal(m('setEnd'), 'setEnd');
   assert.equal(m('restEnd'), 'restEnd');
   assert.equal(m('rep'), 'tick');
-  assert.equal(m('repPhase'), 'phase');
+  for (const ph of ['down', 'hold', 'up']) assert.equal(cueForEvent({ type: 'repPhase', phase: ph }), ph);
+  assert.equal(m('repPhase'), null);
   assert.equal(m('done'), 'fanfare');
   assert.equal(m('restStart'), null);
   assert.equal(m('switchSide'), null);
 });
 test('play prima di unlock non lancia errori', () => {
   const c = createCues(env());
-  assert.doesNotThrow(() => c.play('beep3'));
+  assert.doesNotThrow(() => c.play('count3'));
 });
 test('unlock crea il contesto e lo riprende se sospeso', async () => {
   const c = createCues(env());
@@ -38,7 +43,7 @@ test('play suona dopo unlock e produce oscillatori', async () => {
 });
 test('con l\'audio spento non si creano oscillatori', async () => {
   const c = createCues(env());
-  await c.unlock(); c.setMuted(true); c.play('beep3');
+  await c.unlock(); c.setMuted(true); c.play('count3');
   assert.equal(FakeAudioContext.last.oscillators, 0);
 });
 test('setEnd fa vibrare il telefono se può, ma non se è muto per il suono (la vibrazione resta)', async () => {
@@ -68,12 +73,16 @@ test('bestCue: fine serie + inizio recupero → solo il segnale di fine serie', 
   assert.equal(bestCue([{ type: 'setEnd' }, { type: 'restStart' }]), 'setEnd');
 });
 test('bestCue: raffica dopo il ritorno dallo sfondo → un solo segnale, il più importante', () => {
-  const burst = [...Array(23).fill({ type: 'repPhase' }), ...Array(8).fill({ type: 'rep' }), { type: 'setEnd' }, { type: 'restStart' }, { type: 'restEnd' }, { type: 'last3' }];
+  const burst = [...Array(23).fill({ type: 'repPhase', phase: 'up' }), ...Array(8).fill({ type: 'rep' }), { type: 'setEnd' }, { type: 'restStart' }, { type: 'restEnd' }, { type: 'last3' }];
   assert.equal(bestCue(burst), 'setEnd');
   assert.equal(bestCue([...burst, { type: 'done' }]), 'fanfare');
 });
-test('bestCue: priorità fanfare > fine serie > fine recupero > ultimi 3 s > ripetizione > fase', () => {
+test('bestCue: priorità fanfare > fine serie > fine recupero > via > ultimi 3 s > metà > ripetizione > fase', () => {
   assert.equal(bestCue([{ type: 'restEnd' }, { type: 'last3' }]), 'restEnd');
-  assert.equal(bestCue([{ type: 'last3' }, { type: 'rep' }]), 'beep3');
-  assert.equal(bestCue([{ type: 'repPhase' }, { type: 'rep' }]), 'tick');
+  assert.equal(bestCue([{ type: 'workStart' }, { type: 'last3', n: 1 }]), 'go');
+  assert.equal(bestCue([{ type: 'last3', n: 3 }, { type: 'last3', n: 1 }]), 'count1');
+  assert.equal(bestCue([{ type: 'half' }, { type: 'rep' }]), 'half');
+  assert.equal(bestCue([{ type: 'last3' }, { type: 'rep' }]), 'count3');
+  assert.equal(bestCue([{ type: 'repPhase', phase: 'down' }, { type: 'rep' }]), 'tick');
+  assert.equal(bestCue([{ type: 'repPhase', phase: 'down' }, { type: 'repPhase', phase: 'up' }]), 'down');
 });

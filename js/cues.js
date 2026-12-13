@@ -1,20 +1,23 @@
 // Segnali: suoni sintetizzati (Web Audio, nessun file), vibrazione e schermo acceso.
 // Su Android l'audio parte solo dopo un tocco: unlock() va chiamato dentro un gestore di tocco.
+import { SOUNDS, VIBRATION } from './sounds.js';
 
 /** Quale segnale corrisponde a un evento del player (o null). */
 export function cueForEvent(ev) {
   switch (ev.type) {
-    case 'last3': return 'beep3';
+    case 'workStart': return 'go';
+    case 'last3': return (ev.phase === 'rest' ? 'restCount' : 'count') + (ev.n || 3);
+    case 'half': return 'half';
     case 'setEnd': return 'setEnd';
     case 'restEnd': return 'restEnd';
     case 'rep': return 'tick';
-    case 'repPhase': return 'phase';
+    case 'repPhase': return ev.phase === 'down' || ev.phase === 'hold' || ev.phase === 'up' ? ev.phase : null;
     case 'done': return 'fanfare';
     default: return null;
   }
 }
 
-const PRIORITY = ['fanfare', 'setEnd', 'restEnd', 'beep3', 'tick', 'phase'];
+const PRIORITY = ['fanfare', 'setEnd', 'restEnd', 'go', 'count1', 'restCount1', 'count2', 'restCount2', 'count3', 'restCount3', 'half', 'tick', 'down', 'hold', 'up'];
 
 /**
  * Un solo segnale per un gruppo di eventi: il più importante. Serve quando l'app torna dallo sfondo e il player
@@ -29,17 +32,6 @@ export function bestCue(events) {
   }
   return best;
 }
-
-// [frequenza Hz, durata s, pausa prima s]
-const SOUNDS = {
-  tick: [[880, 0.05, 0]],
-  phase: [[520, 0.04, 0]],
-  beep3: [[660, 0.14, 0]],
-  setEnd: [[880, 0.16, 0], [1175, 0.3, 0.1]],
-  restEnd: [[740, 0.14, 0], [988, 0.14, 0.08], [1319, 0.26, 0.08]],
-  fanfare: [[523, 0.16, 0], [659, 0.16, 0.04], [784, 0.16, 0.04], [1047, 0.5, 0.04]],
-};
-const VIBRATION = { setEnd: [200, 100, 200], restEnd: [150], fanfare: [100, 50, 100, 50, 300], beep3: [40] };
 
 export function createCues(env = {}) {
   const Ctx = env.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -67,9 +59,9 @@ export function createCues(env = {}) {
       const vib = VIBRATION[name];
       if (vib && nav.vibrate) { try { nav.vibrate(vib); } catch { /* non supportata */ } }
       if (muted || !ctx || !SOUNDS[name]) return;
-      let t = ctx.currentTime;
-      for (const [freq, dur, gap] of SOUNDS[name]) {
-        t += gap;
+      const t0 = ctx.currentTime;
+      for (const { freq, dur, at } of SOUNDS[name]) {
+        const t = t0 + at;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -79,7 +71,6 @@ export function createCues(env = {}) {
         gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
         osc.connect(gain); gain.connect(ctx.destination);
         osc.start(t); osc.stop(t + dur + 0.02);
-        t += dur;
       }
     },
     setMuted(m) { muted = !!m; },

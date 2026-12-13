@@ -15,6 +15,7 @@ const ASSETS = [
   'icons/maskable-512.png',
   'js/app.js',
   'js/cues.js',
+  'js/sounds.js',
   'js/data/ex/cooldown.js',
   'js/data/ex/core.js',
   'js/data/ex/helpers.js',
