@@ -1,6 +1,6 @@
 // Impostazioni: audio, backup (esporta / importa), cambio profilo, versione.
 import { h } from './dom.js';
-import { exportJson, importJson, restorePrev } from '../storage.js';
+import { exportJson, importJson, restorePrev, restorePreUpdate } from '../storage.js';
 import { toISODate } from '../time.js';
 
 /** Scarica un file di testo (un backup). */
@@ -49,6 +49,16 @@ export function mount(root, ctx) {
     say('Copia precedente ripristinata.');
   } }, 'Ripristina la copia precedente');
 
+  let hasPre = false;
+  try { hasPre = localStorage.getItem('palestra.preupdate') != null; } catch { /* storage non disponibile */ }
+  const restorePre = hasPre && h('button', { class: 'btn', id: 'restore-pre', onclick: () => {
+    if (!confirm('Tornare ai dati com\'erano prima dell\'ultimo aggiornamento dell\'app? I dati attuali restano come copia precedente.')) return;
+    const r = restorePreUpdate();
+    if (!r.ok) { say(r.error, true); return; }
+    ctx.store.reload();
+    say('Dati di prima dell\'aggiornamento ripristinati.');
+  } }, 'Ripristina i dati pre-aggiornamento');
+
   const version = h('span', {}, '…');
   if (typeof caches !== 'undefined') caches.keys().then(keys => { version.textContent = keys.filter(k => k.startsWith('palestra-')).sort().pop() || '—'; }).catch(() => { version.textContent = '—'; });
 
@@ -61,7 +71,7 @@ export function mount(root, ctx) {
       h('p', { class: 'small' }, 'I progressi stanno solo su questo telefono. Esporta un file prima di cambiare telefono o cancellare i dati del browser.'),
       h('button', { class: 'btn', id: 'export', onclick: () => { download('palestra-backup-' + toISODate(new Date()) + '.json', exportJson(ctx.store.getState())); say('Backup scaricato.'); } }, 'Esporta backup'),
       h('button', { class: 'btn', id: 'import', onclick: () => file.click() }, 'Importa backup'), file,
-      restore,
+      restore, restorePre,
       message),
     h('button', { class: 'btn', onclick: () => ctx.nav('#/?change=1') }, '👤 Cambia profilo'),
     h('a', { class: 'link', href: 'figure.html' }, 'Galleria delle figure'),

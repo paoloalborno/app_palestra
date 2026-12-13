@@ -1,6 +1,8 @@
 // Guscio dell'app: sceglie la schermata dal percorso e la monta.
 import { startRouter, navigate } from './router.js';
 import * as store from './store.js';
+import { protectOnUpdate } from './storage.js';
+import { APP_VERSION } from './version.js';
 import { createCues } from './cues.js';
 import { h } from './ui/dom.js';
 import * as pick from './ui/profile-pick.js';
@@ -14,6 +16,9 @@ import * as tools from './ui/tools.js';
 import * as settings from './ui/settings.js';
 
 const ACCENT = { TOPINO: '#f59e0b', ROSPOLA: '#ec4899' };
+// Prima di leggere i dati: copia di sicurezza se è la prima volta di questa versione; e si chiede ad Android di non cancellarli mai.
+try { protectOnUpdate(localStorage, APP_VERSION); } catch { /* storage non disponibile */ }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { /* non supportato */ }
 const cues = createCues();
 const app = document.getElementById('app');
 const overlay = document.getElementById('overlay');

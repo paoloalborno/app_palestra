@@ -154,6 +154,26 @@ function keepCorrupt(storage, text) {
   } catch { /* spazio finito: pazienza */ }
 }
 
+/**
+ * Al primo avvio di una versione nuova dell'app tiene da parte una copia dei dati ('palestra.preupdate'),
+ * così un aggiornamento sbagliato non può far perdere nulla. Dati illeggibili non sovrascrivono mai la copia buona.
+ * @returns {boolean} vero se ha fatto la copia
+ */
+export function protectOnUpdate(storage, version) {
+  try {
+    if (storage.getItem('palestra.appVersion') === version) return false;
+    const cur = storage.getItem(STORAGE_KEY);
+    let copied = false;
+    if (cur != null) {
+      let ok = false;
+      try { ok = canMigrate(JSON.parse(cur)); } catch { ok = false; }
+      if (ok) { storage.setItem('palestra.preupdate', cur); copied = true; }
+    }
+    storage.setItem('palestra.appVersion', version);
+    return copied;
+  } catch { return false; }
+}
+
 /** @returns {State} */
 export function load(storage = globalThis.localStorage) {
   let text = null;
@@ -199,6 +219,17 @@ export function importJson(text, storage = globalThis.localStorage) {
   }
   save(state, storage);
   return { ok: true, state };
+}
+
+/** Rimette la copia fatta prima dell'ultimo aggiornamento dell'app ('palestra.preupdate'). */
+export function restorePreUpdate(storage = globalThis.localStorage) {
+  const copy = storage.getItem('palestra.preupdate');
+  if (copy == null) return { ok: false, error: 'Non c\'è nessuna copia pre-aggiornamento.' };
+  try { if (!canMigrate(JSON.parse(copy))) throw new Error('versione'); } catch { return { ok: false, error: 'La copia pre-aggiornamento non è leggibile.' }; }
+  const cur = storage.getItem(STORAGE_KEY);
+  storage.setItem(STORAGE_KEY, copy);
+  if (cur != null) storage.setItem('palestra.prev', cur);
+  return { ok: true, state: load(storage) };
 }
 
 /** Rimette la copia precedente ('palestra.prev') al posto dei dati attuali, che diventano a loro volta la copia. */
