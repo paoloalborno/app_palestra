@@ -34,7 +34,7 @@ const cap = n => n[0] + n.slice(1).toLowerCase();
 /** Frase della mascotte: dipende da cosa c'è da fare adesso. */
 function coachLine(profile, name, next, ip, now) {
   if (ip) return 'Sessione ' + ip.sessionType + ' a metà: riprendiamo?';
-  if (weekStatus(profile, weekStart(now)).complete) return 'Settimana perfetta! Ora ti sei meritato un po\' di riposo.';
+  if (weekStatus(profile, weekStart(now)).complete) return 'Settimana perfetta! Adesso un po\' di riposo te lo meriti.';
   return 'Ciao ' + cap(name) + '! Oggi tocca alla sessione ' + next + '.';
 }
 
