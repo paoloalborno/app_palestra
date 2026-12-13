@@ -66,3 +66,15 @@ Disegni SVG a mano o immagini generate per le figure; hosting su Wi-Fi locale (n
 
 ## Cosa allegare alla nuova chat
 Questo file e l'accesso alla cartella del progetto (`C:\Users\onlym\Desktop\SVILUPPO\app_palestra`, già con CLAUDE.md, spec e piano); se disponibili, gli eventuali "Dati per la nuova scheda" copiati dall'app e screenshot/note dalla prova sul telefono.
+
+
+## Aggiornamento 2026-12-13 – rifacimento grafico (v9 → v16)
+Pubblicato su `origin/main`, un passo per volta:
+1. **Ricomincia da zero** (v9): `discardSession` in `storage.js`; all'avvio di una sessione si salva una "foto" (`inProgress.snapshot`) dei campi che la sessione può cambiare (xp, awarded, sets, tried, feedback, loads, medals, variants, steps). Conferme con `ui/dialog.js`.
+2. **Dati al sicuro negli aggiornamenti** (v10): `protectOnUpdate` + `palestra.preupdate` (ripristinabile da Impostazioni) + `storage.persist()`. I dati stanno in `localStorage` dell'app installata, non nei cookie.
+3. **Grafica "adesivo"** (v12): font in `fonts/`, mascotte, icone SVG, barra in basso, home con mascotte che parla, tessere delle sessioni.
+4. **Esercizio** (v13–14): barra del tempo totale che scende a 0 (`createPlayer().progress()`), riquadro del timer colorato per fase, controlli non ricostruiti a ogni tick, feedback e celebrazione con mascotte, medaglie come distintivi SVG.
+5. **Animazioni di navigazione** (v15): View Transitions con `navDirection`, ripiego CSS, `prefers-reduced-motion`.
+6. **Icona dell'app** (v16): TOPINO e ROSPOLA insieme, 4 PNG rigenerati con Chrome headless.
+
+Da fare / non verificato sul telefono reale: aspetto dell'icona maskable su Android, resa dei font al primo avvio offline, transizioni su Chrome Android; schermata "Cambio manubri" e celebrazione di fine sessione non provate con uno screenshot; tema "neon"/"notte" da riguardare con il nuovo stile; `figure.html` (galleria) ha ancora il vecchio stile scuro.
