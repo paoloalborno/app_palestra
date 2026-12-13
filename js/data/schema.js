@@ -116,3 +116,20 @@ export function estimateMinutes(session, byId) {
   const sec = BLOCKS.reduce((a, b) => a + partSeconds(session.blocks[b], byId), 0) + SWAP_MIN * 60;
   return Math.round(sec / 60);
 }
+
+/** Controlla i dati dell'Obiettivo. Restituisce l'elenco degli errori (vuoto se tutto ok). */
+export function validateGoals(goals) {
+  const errs = [];
+  for (const [name, g] of Object.entries(goals)) {
+    if (!g.headline) errs.push(name + ': titolo vuoto');
+    if (!g.assumptions) errs.push(name + ': ipotesi vuote');
+    const seen = new Set();
+    for (const r of g.rows) {
+      if (seen.has(r.id)) errs.push(name + ': id doppio ' + r.id);
+      seen.add(r.id);
+      if (!r.label || !r.how) errs.push(name + '/' + r.id + ': testo vuoto');
+      if (!(r.low <= r.high)) errs.push(name + '/' + r.id + ': intervallo rovescio');
+    }
+  }
+  return errs;
+}
