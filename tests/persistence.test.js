@@ -18,7 +18,7 @@ function livedState() {
   p = { ...p, variants: { piegamenti: 1 }, steps: { 'floor-press': { reps: 10, tempo: 1 } }, theme: 'notte',
     inProgress: { sessionId: 'se-2', sessionType: 'B', startedAt: at.toISOString(), doneIds: ['ponte-glutei'], skippedIds: [], swapDone: false } };
   s.profiles.TOPINO = p;
-  s.settings = { lastProfile: 'TOPINO', sound: false, disclaimerSeen: true };
+  s.settings = { lastProfile: 'TOPINO', sound: false, disclaimerSeen: true, volume: 80 };
   return s;
 }
 
@@ -74,4 +74,25 @@ test('sw.js elenca tutti i file di js/, lo stile, il manifest e le icone', async
   const walk = d => readdirSync(new URL('../' + d + '/', import.meta.url)).flatMap(f => (statSync(new URL('../' + d + '/' + f, import.meta.url)).isDirectory() ? walk(d + '/' + f) : [d + '/' + f]));
   const missing = [...walk('js'), 'style.css', 'manifest.json', 'index.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'].filter(f => !sw.includes("'" + f + "'"));
   assert.deepEqual(missing, []);
+});
+
+test('settings.volume: predefinito 80, e i vecchi stati senza volume lo ricevono', () => {
+  assert.equal(defaultState().settings.volume, 80);
+  const st = fakeStorage();
+  st.setItem(STORAGE_KEY, JSON.stringify({ version: 1, settings: { lastProfile: 'TOPINO', sound: true, disclaimerSeen: true }, profiles: {} }));
+  assert.equal(load(st).settings.volume, 80);
+});
+test('settings.volume: valori fuori scala o non numerici tornano sani', () => {
+  const vol = v => { const s = fakeStorage(); s.setItem(STORAGE_KEY, JSON.stringify({ version: 1, settings: { volume: v }, profiles: {} })); return load(s).settings.volume; };
+  assert.equal(vol(55), 55);
+  assert.equal(vol('abc'), 80);
+  assert.equal(vol(null), 80);
+  assert.equal(vol(-5), 0);
+  assert.equal(vol(250), 100);
+  assert.equal(vol(33.6), 34);
+});
+test('un backup importato conserva il volume', () => {
+  const st = fakeStorage(); const s = defaultState(); s.settings.volume = 40;
+  importJson(exportJson(s), st);
+  assert.equal(load(st).settings.volume, 40);
 });

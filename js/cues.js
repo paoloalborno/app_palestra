@@ -63,6 +63,16 @@ function click(ctx, dest, { freq, start, peak }) {
   src.start(start); src.stop(start + 0.03);
 }
 
+/** Catena d'uscita: voci → volume → compressore → uscita (il compressore evita saturazioni quando più suoni si sovrappongono). Restituisce il nodo del volume. */
+export function createChain(ctx, volume) {
+  const master = ctx.createGain();
+  master.gain.value = volume;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
+  master.connect(comp); comp.connect(ctx.destination);
+  return master;
+}
+
 /**
  * Programma le voci sull'orologio audio a partire da startTime e restituisce il tempo di fine.
  * Serve sia a play() sia allo strumento di prova (tools/audio-check.mjs, con un contesto offline).
@@ -104,15 +114,7 @@ export function createCues(env = {}) {
   return {
     async unlock() {
       if (!Ctx) return;
-      if (!ctx) {
-        ctx = new Ctx();
-        // voci → volume → compressore → uscita (il compressore evita saturazioni quando più suoni si sovrappongono)
-        master = ctx.createGain();
-        master.gain.value = volume;
-        const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
-        master.connect(comp); comp.connect(ctx.destination);
-      }
+      if (!ctx) { ctx = new Ctx(); master = createChain(ctx, volume); }
       if (ctx.state === 'suspended') await ctx.resume();
     },
     play(name) {

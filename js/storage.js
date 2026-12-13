@@ -15,7 +15,7 @@ const PROFILES = ['TOPINO', 'ROSPOLA'];
  *   weekly:{streak:number, shields:number, lastCountedWeek:string|null},
  *   cycles:Cycle[], variants:Record<string,number>, loads:Record<string,number>, steps:Record<string,{reps:number, tempo:0|1|2}>,
  *   feedback:Record<string,('easy'|'ok'|'hard')[]>, tried:string[], inProgress:InProgress|null, theme:string|null}} Profile
- * @typedef {{version:1, settings:{lastProfile:string|null, sound:boolean, disclaimerSeen:boolean},
+ * @typedef {{version:1, settings:{lastProfile:string|null, sound:boolean, disclaimerSeen:boolean, volume:number},
  *   profiles:{TOPINO:Profile, ROSPOLA:Profile}}} State
  */
 
@@ -32,7 +32,7 @@ export function defaultProfile(planId = 'ciclo-1') {
 export function defaultState() {
   return {
     version: CURRENT_VERSION,
-    settings: { lastProfile: null, sound: true, disclaimerSeen: false },
+    settings: { lastProfile: null, sound: true, disclaimerSeen: false, volume: 80 },
     profiles: { TOPINO: defaultProfile(), ROSPOLA: defaultProfile() },
   };
 }
@@ -116,6 +116,7 @@ function fillSettings(s) {
   return { ...d, ...x,
     lastProfile: PROFILES.includes(x.lastProfile) ? x.lastProfile : null,
     sound: typeof x.sound === 'boolean' ? x.sound : d.sound,
+    volume: isNum(x.volume) ? Math.min(100, Math.max(0, Math.round(x.volume))) : d.volume,
     disclaimerSeen: typeof x.disclaimerSeen === 'boolean' ? x.disclaimerSeen : d.disclaimerSeen };
 }
 

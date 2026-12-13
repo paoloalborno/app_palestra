@@ -168,7 +168,7 @@ export function mount(root, ctx) {
       ctx.cues.unlock(); ctx.cues.wake();
       previewing = false; fig.stop(); fig.setProgress(0);
       player.start(); fig.play();
-      timer = setInterval(handle, 100);
+      timer = setInterval(handle, 50);       // un bip può arrivare in ritardo al massimo di ~50 ms
       handle();
     } else if (paused) { player.resume(); paused = false; fig.play(); refresh(); }
     else { player.pause(); paused = true; fig.stop(); refresh(); }

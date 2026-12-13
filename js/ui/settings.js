@@ -25,6 +25,14 @@ export function mount(root, ctx) {
     if (sound.checked) { ctx.cues.unlock().then(() => ctx.cues.play('setEnd')); }
   });
 
+  const vol = h('input', { type: 'range', min: 0, max: 100, step: 5, id: 'volume', 'aria-label': 'Volume dei suoni' });
+  vol.value = st.settings.volume;
+  vol.addEventListener('input', () => ctx.cues.setVolume(Number(vol.value) / 100));
+  vol.addEventListener('change', () => {
+    ctx.store.update(s => ({ ...s, settings: { ...s.settings, volume: Number(vol.value) } }));
+    ctx.cues.unlock().then(() => ctx.cues.play('setEnd'));         // suono di prova al rilascio
+  });
+
   const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, id: 'import-file' });
   file.addEventListener('change', async () => {
     const f = file.files[0];
@@ -65,6 +73,7 @@ export function mount(root, ctx) {
   root.replaceChildren(h('div', { class: 'screen' },
     h('div', { class: 'page-title' }, h('h1', {}, 'Impostazioni')),
     h('label', { class: 'card switch' }, h('span', {}, 'Suoni e vibrazione'), sound),
+    h('label', { class: 'card' }, h('span', {}, 'Volume dei suoni'), vol),
     h('div', { class: 'card' },
       h('h2', {}, 'Backup dei dati'),
       h('p', { class: 'small' }, 'I progressi stanno solo su questo telefono. Esporta un file prima di cambiare telefono o cancellare i dati del browser.'),

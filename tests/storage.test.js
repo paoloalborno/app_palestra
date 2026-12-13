@@ -166,9 +166,9 @@ test('migrate: xp come stringa o negativo → 0; valori buoni restano', () => {
 test('migrate: lastProfile sconosciuto (anche in minuscolo) → null, impostazioni con tipo sbagliato → predefinite', () => {
   const raw = JSON.parse(JSON.stringify(defaultState()));
   raw.settings = { lastProfile: 'topino', sound: 'sì', disclaimerSeen: 1 };
-  assert.deepEqual(migrate(raw).settings, { lastProfile: null, sound: true, disclaimerSeen: false });
+  assert.deepEqual(migrate(raw).settings, { lastProfile: null, sound: true, disclaimerSeen: false, volume: 80 });
   raw.settings = { lastProfile: 'ROSPOLA', sound: false, disclaimerSeen: true };
-  assert.deepEqual(migrate(raw).settings, { lastProfile: 'ROSPOLA', sound: false, disclaimerSeen: true });
+  assert.deepEqual(migrate(raw).settings, { lastProfile: 'ROSPOLA', sound: false, disclaimerSeen: true, volume: 80 });
 });
 test('migrate: settings non è un oggetto → impostazioni predefinite', () => {
   const raw = JSON.parse(JSON.stringify(defaultState()));

@@ -83,6 +83,7 @@ function renderRoute(route) {
     store.update(s => ({ ...s, settings: { ...s.settings, lastProfile: profile } }));
   }
   cues.setMuted(!store.getState().settings.sound);
+  cues.setVolume(store.getState().settings.volume / 100);
   renderTabs(route, profile);
   const ctx = { route, store, nav: navigate, cues };
   window.scrollTo(0, 0);
