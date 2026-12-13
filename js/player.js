@@ -20,7 +20,7 @@ export function createPlayer(ex, p, o) {
   const sides = ex.perSide ? ['L', 'R'] : [null];
   const restMs = p.restSec * 1000;
 
-  const S = { phase: 'ready', set: 1, sideIdx: 0, phaseStart: 0, duration: 0, sched: [], idx: 0, paused: false, pausedAt: 0, force: false };
+  const S = { extra: 0, phase: 'ready', set: 1, sideIdx: 0, phaseStart: 0, duration: 0, sched: [], idx: 0, paused: false, pausedAt: 0, force: false };
 
   function workDuration() {
     if (timedMode) return p.seconds * 1000;
@@ -79,8 +79,28 @@ export function createPlayer(ex, p, o) {
     resume() { if (S.paused) { S.phaseStart += now() - S.pausedAt; S.paused = false; } },
     skip() { if (S.phase === 'work' || S.phase === 'rest' || S.phase === 'switchSide') S.force = true; },
     /** Allunga il recupero in corso (il pulsante "+15 s"). */
-    addRest(ms) { if (S.phase === 'rest') S.duration += ms; },
+    addRest(ms) { if (S.phase === 'rest') { S.duration += ms; S.extra += ms; } },
     markSetDone() { if (S.phase === 'work') S.force = true; },
+    /**
+     * Tempo totale dell'esercizio e tempo che resta (serie + cambi lato + recuperi), per la barra che scende a 0.
+     * null se non si può sapere (ripetizioni in modo manuale: dipende da quanto ci metti).
+     */
+    progress() {
+      const w = workDuration();
+      if (!Number.isFinite(w)) return null;
+      const W = w * sides.length + (sides.length - 1) * SWITCH_MS;           // una serie intera
+      const totalMs = p.sets * W + (p.sets - 1) * restMs + S.extra;
+      if (S.phase === 'ready') return { totalMs, remainingMs: totalMs };
+      if (S.phase === 'done') return { totalMs, remainingMs: 0 };
+      const t = S.paused ? S.pausedAt : now();
+      const cur = Math.max(0, S.duration - Math.max(0, t - S.phaseStart));
+      const later = p.sets - S.set;                                            // serie ancora da fare dopo questa
+      let rest;
+      if (S.phase === 'work') rest = cur + (sides.length > 1 && S.sideIdx === 0 ? SWITCH_MS + w : 0) + later * (restMs + W);
+      else if (S.phase === 'switchSide') rest = cur + w + later * (restMs + W);
+      else rest = cur + later * W + (later - 1) * restMs;                      // recupero
+      return { totalMs, remainingMs: Math.min(totalMs, Math.max(0, rest)) };
+    },
     tick() {
       if (S.paused || S.phase === 'ready' || S.phase === 'done') return [];
       const out = [];

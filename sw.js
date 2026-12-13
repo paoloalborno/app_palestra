@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v12';
+const CACHE = 'palestra-v15';
 const ASSETS = [
   './',
   'index.html',

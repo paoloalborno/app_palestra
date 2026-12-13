@@ -1,5 +1,7 @@
 // "Com'è andata?": feedback, kg usati, XP e suggerimento di progressione.
 import { h } from './dom.js';
+import { icon } from './icons.js';
+import { mascot } from './mascot.js';
 import { awardExercise, evaluateMedals, MEDALS } from '../gamification.js';
 import { suggestion, applyStep } from '../progression.js';
 import { mainIds } from './session.js';
@@ -54,22 +56,24 @@ export function mountFeedback(root, ctx, o) {
           h('button', { class: 'btn', onclick: () => sugBox.replaceChildren(h('div', { class: 'small' }, 'Va bene, resti così.')) }, 'Ignora')));
     }
     root.replaceChildren(h('div', { class: 'screen center' },
+      h('div', { class: 'party' }, mascot(o.name, { mood: 'cheer', size: 120, cls: 'jump' })),
       h('h1', {}, 'Esercizio completato!'),
-      h('p', { class: 'big' }, '+' + gained + ' XP'),
-      ...names.map(n => h('p', { class: 'big' }, '🏅 ' + n)),
+      h('p', { class: 'xp-gain' }, '+' + gained + ' XP'),
+      ...names.map(n => h('p', { class: 'big' }, icon('medal', { size: 28 }), ' ' + n)),
       sug.kind !== 'stay' && sugBox,
       h('button', { class: 'btn primary', onclick: o.onNext }, 'Avanti')));
   };
 
   root.replaceChildren(h('div', { class: 'screen center' },
+    h('div', { class: 'party' }, mascot(o.name, { mood: 'happy', size: 96 })),
     h('h1', {}, 'Com\'è andata?'),
     bells && h('div', { class: 'card kg-box' },
       h('div', { class: 'small' }, 'Quanti kg per mano hai usato?'),
       h('div', { class: 'row center-row' },
-        h('button', { class: 'btn', 'aria-label': 'meno', onclick: () => setKg(kg - 1) }, '−'), kgLabel,
-        h('button', { class: 'btn', 'aria-label': 'più', onclick: () => setKg(kg + 1) }, '+'))),
-    h('button', { class: 'btn fb easy', onclick: () => choose('easy') }, '😄 Facile'),
-    h('button', { class: 'btn fb ok', onclick: () => choose('ok') }, '👍 Giusto'),
-    h('button', { class: 'btn fb hard', onclick: () => choose('hard') }, '😤 Troppo duro'),
+        h('button', { class: 'btn', 'aria-label': 'meno', onclick: () => setKg(kg - 1) }, icon('minus', { size: 22, stroke: 3 })), kgLabel,
+        h('button', { class: 'btn', 'aria-label': 'più', onclick: () => setKg(kg + 1) }, icon('plus', { size: 22, stroke: 3 })))),
+    h('button', { class: 'btn fb easy', onclick: () => choose('easy') }, icon('smile', { size: 26 }), 'Facile'),
+    h('button', { class: 'btn fb ok', onclick: () => choose('ok') }, icon('thumb', { size: 26 }), 'Giusto'),
+    h('button', { class: 'btn fb hard', onclick: () => choose('hard') }, icon('fire', { size: 26 }), 'Troppo duro'),
     h('button', { class: 'link', onclick: () => choose(null) }, 'Salta')));
 }

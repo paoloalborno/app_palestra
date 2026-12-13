@@ -1,13 +1,24 @@
 // Bacheca delle medaglie e premi sbloccati.
 import { h } from './dom.js';
 import { MEDALS, UNLOCKS, levelForXp } from '../gamification.js';
+import { icon } from './icons.js';
+import { burstPoints } from './mascot.js';
 
 export const TIER_LABEL = { bronze: 'Bronzo', silver: 'Argento', gold: 'Oro' };
-export const TIER_ICON = { bronze: '🥉', silver: '🥈', gold: '🥇' };
-const ICON = { 'first-session': '🚀', sessions: '💪', 'perfect-week': '⭐', streak: '🔥', 'cycle-complete': '🏆', 'variant-up': '📈', 'new-max-load': '🏋️', explorer: '🧭' };
+const TIER_COLOR = { bronze: '#e0955a', silver: '#c9cfe0', gold: '#ffc83d' };
+/** Pallino colorato del tipo di trofeo (bronzo / argento / oro). */
+export const tierDot = tier => h('span', { class: 'tier-dot', style: 'background:' + (TIER_COLOR[tier] || 'var(--p)') });
+const ICON = { 'first-session': 'rocket', sessions: 'dumbbell', 'perfect-week': 'star', streak: 'flame', 'cycle-complete': 'trophy', 'variant-up': 'chart', 'new-max-load': 'dumbbell', explorer: 'compass' };
 const KIND = { theme: 'Tema', title: 'Titolo', frame: 'Cornice' };
 
-export const medalIcon = id => ICON[id] || '🏅';
+/** Distintivo a stella con l'icona della medaglia dentro (colore del trofeo se c'è). */
+export function medalIcon(id, tier, locked = false, size = 64) {
+  const fill = locked ? 'var(--paper)' : TIER_COLOR[tier] || 'var(--p)';
+  const b = h('span', { class: 'medal-badge' + (locked ? ' off' : ''), style: 'width:' + size + 'px;height:' + size + 'px' });
+  b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + burstPoints(10, 48, 41) + '" fill="' + fill + '" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"' + (locked ? ' stroke-dasharray="7 6"' : '') + '/></svg>';
+  b.append(icon(locked ? 'lock' : ICON[id] || 'star', { size: Math.round(size * .42), stroke: 2.6 }));
+  return b;
+}
 
 export function mount(root, ctx) {
   const name = ctx.route.params.profile;
@@ -18,10 +29,10 @@ export function mount(root, ctx) {
   const medal = m => {
     const got = profile.medals[m.id];
     return h('div', { class: 'medal' + (got ? ' got' : ' locked'), 'data-medal': m.id },
-      h('div', { class: 'medal-icon' }, got ? medalIcon(m.id) : '🔒'),
+      medalIcon(m.id, got && got.tier, !got),
       h('div', { class: 'session-title' }, m.name),
       h('div', { class: 'small' }, m.criterion),
-      got && got.tier && h('div', { class: 'tier' }, TIER_ICON[got.tier] + ' ' + TIER_LABEL[got.tier]));
+      got && got.tier && h('div', { class: 'tier' }, tierDot(got.tier), ' ' + TIER_LABEL[got.tier]));
   };
 
   const setTheme = id => {
@@ -38,9 +49,7 @@ export function mount(root, ctx) {
   };
 
   root.replaceChildren(h('div', { class: 'screen' },
-    h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, '← Home'),
-    h('h1', {}, '🏅 Medaglie'),
-    h('p', { class: 'sub' }, have + ' di ' + MEDALS.length + ' conquistate'),
+    h('div', { class: 'page-title' }, h('h1', {}, 'Medaglie'), h('p', { class: 'sub' }, have + ' di ' + MEDALS.length + ' conquistate')),
     h('div', { class: 'medal-grid' }, ...MEDALS.map(medal)),
     h('h2', { class: 'section' }, 'Premi sbloccati'),
     h('p', { class: 'small' }, 'Salendo di livello si sbloccano temi, titoli e cornici.'),

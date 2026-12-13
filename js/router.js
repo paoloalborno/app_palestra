@@ -26,6 +26,24 @@ export function parseRoute(hash) {
   }
 }
 
+const TAB_ORDER = ['home', 'cycle', 'medals', 'tools', 'settings'];
+const DEPTH = { pick: 0, home: 1, cycle: 1, medals: 1, tools: 1, settings: 1, figure: 1, session: 2, exercise: 3 };
+
+/**
+ * Che movimento serve per passare da una schermata all'altra:
+ * 'forward' (più in profondità), 'back', 'tab-next' / 'tab-prev' (tra le sezioni della barra), 'fade' (stessa schermata), 'none' (prima apertura).
+ */
+export function navDirection(from, to) {
+  if (!from) return 'none';
+  const a = from.name, b = to.name;
+  const same = a === b && (a !== 'session' || from.params.sessionId === to.params.sessionId) && (a !== 'exercise' || from.params.exerciseId === to.params.exerciseId);
+  if (same) return 'fade';
+  const ta = TAB_ORDER.indexOf(a), tb = TAB_ORDER.indexOf(b);
+  if (ta >= 0 && tb >= 0) return tb > ta ? 'tab-next' : 'tab-prev';
+  const da = DEPTH[a] ?? 1, db = DEPTH[b] ?? 1;
+  return db > da ? 'forward' : db < da ? 'back' : 'fade';
+}
+
 /** Chiama render a ogni cambio di pagina (anche la prima). */
 export function startRouter(render) {
   const go = () => render(parseRoute(location.hash));

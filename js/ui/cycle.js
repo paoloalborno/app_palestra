@@ -1,7 +1,8 @@
 // Il "mese": 4 settimane / 8 sessioni, con obiettivo personale, premio reale e trofeo finale.
 import { h } from './dom.js';
 import { launchConfetti } from './confetti.js';
-import { TIER_ICON, TIER_LABEL } from './medals.js';
+import { medalIcon, TIER_LABEL } from './medals.js';
+import { icon } from './icons.js';
 import { startCycle, closeCycle, cycleProgress, cycleSummary, evaluateMedals, MEDALS } from '../gamification.js';
 import { mainIds } from './session.js';
 import { weekStart, addWeeks } from '../time.js';
@@ -37,7 +38,7 @@ function copyButton(text) {
 
 function trophyBlock(c, summary) {
   return h('div', { class: 'card trophy' },
-    h('div', { class: 'trophy-icon' }, TIER_ICON[c.trophy]),
+    h('div', { class: 'trophy-icon' }, medalIcon('cycle-complete', c.trophy, false, 110)),
     h('h2', {}, 'Trofeo ' + TIER_LABEL[c.trophy]),
     c.reward && h('p', {}, 'Il tuo premio: ', h('strong', {}, c.reward)),
     h('pre', { class: 'summary' }, summary),
@@ -65,7 +66,7 @@ function ceremony(root, ctx, name, cycleId) {
     h('p', { class: 'big' }, done + '/' + goal + ' sessioni'),
     trophy === 'bronze' && h('p', { class: 'sub' }, 'Ogni sessione conta: hai costruito un\'abitudine. Il prossimo mese parte da qui.'),
     trophyBlock(c, cycleSummary(prof, c)),
-    ...names.map(n => h('p', { class: 'big' }, '🏅 ' + n)),
+    ...names.map(n => h('p', { class: 'big' }, icon('medal', { size: 28 }), ' ' + n)),
     h('button', { class: 'btn primary', onclick: () => ctx.nav('#/p/' + name + '/cycle', { replace: true }) }, 'Inizia un nuovo mese'),
     h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, 'Torna alla home')));
 }
@@ -81,7 +82,6 @@ function setupScreen(root, ctx, name, profile) {
     ctx.nav('#/p/' + name, { replace: true });
   };
   root.replaceChildren(h('div', { class: 'screen' },
-    h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, '← Home'),
     h('h1', {}, 'Inizia il mese'),
     h('p', { class: 'sub' }, '4 settimane di allenamento, fino a 8 sessioni. Scegli un traguardo e un premio vero.'),
     h('label', { class: 'field' }, h('span', {}, 'Sessioni da fare nel mese'), goal),
@@ -97,7 +97,6 @@ function statusScreen(root, ctx, name, profile, c, st) {
   const canClose = st === 'ended' || done >= goal;
   const note = gentleNote(profile, c, new Date());
   root.replaceChildren(h('div', { class: 'screen' },
-    h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, '← Home'),
     h('h1', {}, 'Il mese'),
     h('div', { class: 'card' },
       h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: 'width:' + Math.min(100, Math.round((done / goal) * 100)) + '%' })),

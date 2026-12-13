@@ -7,6 +7,8 @@ import { awardSession, evaluateMedals, levelForXp } from '../gamification.js';
 import { mount as mountCelebration } from './celebration.js';
 import { discardSession, sessionSnapshot } from '../storage.js';
 import { ask } from './dialog.js';
+import { icon } from './icons.js';
+import { mascot } from './mascot.js';
 
 export const BLOCK_ORDER = ['warmup', 'first', 'second', 'cooldown'];
 export const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
@@ -132,6 +134,7 @@ function finishSession(ctx, name, sid) {
 
 function partialScreen(root, ctx, r) {
   root.replaceChildren(h('div', { class: 'screen center' },
+    h('div', { class: 'party' }, mascot(r.name, { mood: 'sleep', size: 120 })),
     h('h1', {}, 'Sessione chiusa'),
     h('p', { class: 'big' }, r.done + ' esercizi su ' + r.total),
     h('p', { class: 'sub' }, 'Questa volta non conta come sessione completata, ma gli XP degli esercizi che hai fatto restano tuoi. Quando vuoi, ricominciamo.'),
@@ -147,7 +150,8 @@ function swapScreen(root, ctx, name, session, ip) {
   const ownerProf = ctx.store.getState().profiles[bellsOwner];
   const kg = first ? (ownerProf.loads[first.exerciseId] ?? first.startKg) : null;
   root.replaceChildren(h('div', { class: 'screen center' },
-    h('h1', {}, '🔄 Cambio manubri'),
+    h('div', { class: 'party' }, h('span', { class: 'swap-badge' }, icon('swap', { size: 40, stroke: 2.6 }))),
+    h('h1', {}, 'Cambio manubri'),
     h('p', { class: 'big' }, mine ? 'Tocca a te: prendi i manubri.' : 'Passa i manubri a ' + other + '.'),
     first && h('div', { class: 'card' },
       h('div', { class: 'small' }, mine ? 'Primo esercizio con i manubri' : 'Il primo esercizio di ' + other + ' con i manubri'),
@@ -177,24 +181,30 @@ function listScreen(root, ctx, name, session) {
   };
   const block = b => {
     const withBells = b === session.dumbbellPart;
-    const label = PART_LABEL[b] + (b === 'first' || b === 'second' ? (withBells ? ' · con manubri' : ' · senza manubri') : '');
+    const bellsChip = b === 'first' || b === 'second' ? h('span', { class: 'chip' + (withBells ? ' bells' : '') }, withBells ? icon('dumbbell', { size: 14, stroke: 2.6 }) : null, withBells ? 'Con manubri' : 'Senza manubri') : null;
     return h('section', { class: 'card block' },
-      h('h2', {}, label),
+      h('div', { class: 'block-label' }, h('h2', {}, PART_LABEL[b]), bellsChip),
       ...session.blocks[b].map(p => {
         const ex = BY_ID[p.exerciseId];
         const state = ip && ip.doneIds.includes(p.exerciseId) ? 'done' : ip && ip.skippedIds.includes(p.exerciseId) ? 'skipped' : '';
         return h('button', { class: 'ex-row ' + state, 'data-ex': p.exerciseId, onclick: () => open(p.exerciseId) },
-          h('span', { class: 'check' }, state === 'done' ? '✓' : state === 'skipped' ? '–' : ''),
+          h('span', { class: 'check' }, state === 'done' ? icon('check', { size: 14, stroke: 3.4 }) : state === 'skipped' ? icon('minus', { size: 14, stroke: 3 }) : null),
           h('span', { class: 'ex-name' }, ex.name),
           h('span', { class: 'small' }, prescriptionText(ex, p)));
       }));
   };
   root.replaceChildren(h('div', { class: 'screen' },
-    h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, '← Home'),
-    h('h1', {}, 'Sessione ' + session.id),
-    h('p', { class: 'sub' }, session.title + ' · ≈ ' + estimateMinutes(session, BY_ID) + ' min'),
-    h('p', { class: 'small' }, 'Tocca un esercizio per farlo da solo, oppure avvia la sessione completa.'),
-    h('button', { class: 'btn primary start', onclick: start }, ip ? 'Riprendi sessione' : 'Inizia sessione'),
+    h('div', { class: 'topbar' },
+      h('button', { class: 'back', 'aria-label': 'Torna alla home', onclick: () => ctx.nav('#/p/' + name) }, icon('back', { size: 22, stroke: 2.8 })),
+      ip ? h('span', { class: 'chip' }, ip.doneIds.length + ' fatti') : h('span')),
+    h('div', { class: 'session-head' },
+      h('h1', {}, 'Sessione ' + session.id),
+      h('p', { class: 'sub' }, session.title),
+      h('div', { class: 'row' },
+        h('span', { class: 'chip' }, icon('clock', { size: 14, stroke: 2.6 }), '≈ ' + estimateMinutes(session, BY_ID) + ' min'),
+        h('span', { class: 'chip' }, icon('dumbbell', { size: 14, stroke: 2.6 }), 'Manubri nella ' + (session.dumbbellPart === 'first' ? '1ª' : '2ª') + ' parte'))),
+    h('button', { class: 'btn primary start', onclick: start }, icon('play', { size: 22 }), ip ? 'Riprendi sessione' : 'Inizia sessione'),
+    h('p', { class: 'small' }, 'Tocca un esercizio per farlo da solo: conta per gli XP, non per la sessione della settimana.'),
     ip && h('button', { class: 'btn', id: 'restart', onclick: async () => { if (await restartSession(ctx, name)) mount(root, ctx); } }, 'Ricomincia da zero'),
     ...BLOCK_ORDER.map(block)));
 }

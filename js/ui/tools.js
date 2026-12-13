@@ -5,8 +5,7 @@ import { REQUIRED, OPTIONAL, SAFETY, CYCLE1_NOTE } from '../data/tools.js';
 export function mount(root, ctx) {
   const name = ctx.route.params.profile;
   root.replaceChildren(h('div', { class: 'screen' },
-    h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, '← Home'),
-    h('h1', {}, '🧰 Strumenti'),
+    h('div', { class: 'page-title' }, h('h1', {}, 'Strumenti')),
     h('p', { class: 'note' }, CYCLE1_NOTE),
     h('h2', { class: 'section' }, 'Servono'),
     ...REQUIRED.map(r => h('div', { class: 'card' }, h('div', { class: 'session-title' }, r.name), h('div', { class: 'small' }, r.detail))),

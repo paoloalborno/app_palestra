@@ -1,5 +1,5 @@
 // Guscio dell'app: sceglie la schermata dal percorso e la monta.
-import { startRouter, navigate } from './router.js';
+import { startRouter, navigate, navDirection } from './router.js';
 import * as store from './store.js';
 import { protectOnUpdate } from './storage.js';
 import { APP_VERSION } from './version.js';
@@ -90,9 +90,22 @@ function renderRoute(route) {
   if (!store.getState().settings.disclaimerSeen) disclaimer.mount(overlay, ctx);
 }
 
+// ---- animazioni di navigazione: avanti scorre da destra, indietro da sinistra, tra le sezioni della barra di lato
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let prev = null;
+
+function navigateTo(route) {
+  const dir = navDirection(prev, route);
+  prev = route;
+  if (dir === 'none' || reduced.matches || typeof document.startViewTransition !== 'function') { render(route); return; }
+  document.documentElement.dataset.nav = dir;
+  document.documentElement.classList.add('vt');
+  document.startViewTransition(() => render(route));
+}
+
 // L'audio su Android parte solo dopo un tocco: al primo tocco lo sblocchiamo.
 addEventListener('pointerdown', () => cues.unlock(), { once: true });
-startRouter(render);
+startRouter(navigateTo);
 
 // Funziona offline e si aggiorna da sola (sw.js: network-first). I dati stanno in localStorage e il SW non li tocca.
 if ('serviceWorker' in navigator) {

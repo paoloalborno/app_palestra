@@ -63,8 +63,7 @@ export function mount(root, ctx) {
   if (typeof caches !== 'undefined') caches.keys().then(keys => { version.textContent = keys.filter(k => k.startsWith('palestra-')).sort().pop() || '—'; }).catch(() => { version.textContent = '—'; });
 
   root.replaceChildren(h('div', { class: 'screen' },
-    h('button', { class: 'link', onclick: () => ctx.nav(last ? '#/p/' + last : '#/') }, '← Indietro'),
-    h('h1', {}, '⚙️ Impostazioni'),
+    h('div', { class: 'page-title' }, h('h1', {}, 'Impostazioni')),
     h('label', { class: 'card switch' }, h('span', {}, 'Suoni e vibrazione'), sound),
     h('div', { class: 'card' },
       h('h2', {}, 'Backup dei dati'),
@@ -73,7 +72,7 @@ export function mount(root, ctx) {
       h('button', { class: 'btn', id: 'import', onclick: () => file.click() }, 'Importa backup'), file,
       restore, restorePre,
       message),
-    h('button', { class: 'btn', onclick: () => ctx.nav('#/?change=1') }, '👤 Cambia profilo'),
+    h('button', { class: 'btn', onclick: () => ctx.nav('#/?change=1') }, 'Cambia profilo'),
     h('a', { class: 'link', href: 'figure.html' }, 'Galleria delle figure'),
     h('p', { class: 'small' }, 'Versione dell\'app: ', version)));
 }
