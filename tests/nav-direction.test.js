@@ -25,3 +25,10 @@ test('scelta profilo ↔ home', () => {
   assert.equal(navDirection(R('#/p/TOPINO'), R('#/?change=1')), 'back');
   assert.equal(navDirection(R('#/?change=1'), R('#/p/ROSPOLA')), 'forward');
 });
+
+test('tab Obiettivo: tra Mese e Medaglie', () => {
+  assert.equal(navDirection(R('#/p/TOPINO/cycle'), R('#/p/TOPINO/goal')), 'tab-next');
+  assert.equal(navDirection(R('#/p/TOPINO/goal'), R('#/p/TOPINO/cycle')), 'tab-prev');
+  assert.equal(navDirection(R('#/p/TOPINO/goal'), R('#/p/TOPINO/medals')), 'tab-next');
+  assert.equal(navDirection(R('#/p/TOPINO'), R('#/p/TOPINO/goal')), 'tab-next');
+});

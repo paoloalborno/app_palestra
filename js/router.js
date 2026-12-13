@@ -17,7 +17,7 @@ export function parseRoute(hash) {
     const profile = seg[1];
     const rest = seg.slice(2);
     if (rest.length === 0) return { name: 'home', params: { profile }, query };
-    if (rest.length === 1 && (rest[0] === 'medals' || rest[0] === 'tools' || rest[0] === 'cycle')) return { name: rest[0], params: { profile }, query };
+    if (rest.length === 1 && (rest[0] === 'medals' || rest[0] === 'tools' || rest[0] === 'cycle' || rest[0] === 'goal')) return { name: rest[0], params: { profile }, query };
     if (rest.length === 2 && rest[0] === 's' && (rest[1] === 'A' || rest[1] === 'B')) return { name: 'session', params: { profile, sessionId: rest[1] }, query };
     if (rest.length === 2 && rest[0] === 'e') return { name: 'exercise', params: { profile, exerciseId: rest[1] }, query };
     return pick();
@@ -26,8 +26,8 @@ export function parseRoute(hash) {
   }
 }
 
-const TAB_ORDER = ['home', 'cycle', 'medals', 'tools', 'settings'];
-const DEPTH = { pick: 0, home: 1, cycle: 1, medals: 1, tools: 1, settings: 1, figure: 1, session: 2, exercise: 3 };
+const TAB_ORDER = ['home', 'cycle', 'goal', 'medals', 'tools', 'settings'];
+const DEPTH = { pick: 0, home: 1, cycle: 1, goal: 1, medals: 1, tools: 1, settings: 1, figure: 1, session: 2, exercise: 3 };
 
 /**
  * Che movimento serve per passare da una schermata all'altra:

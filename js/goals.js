@@ -12,15 +12,20 @@ export function sessionCalories(durationSec, weightKg) {
   return { low: Math.round(MET_LOW * weightKg * hours), high: Math.round(MET_HIGH * weightKg * hours) };
 }
 
-/** Calorie delle sessioni fatte nel ciclo (4 settimane da startWeek; senza ciclo, tutte). */
-export function cycleCalories(profile, cycle, weightKg) {
-  if (!num(weightKg) || weightKg <= 0) return null;
+/** Sessioni fatte nel ciclo (4 settimane da startWeek; senza ciclo, tutte). */
+function sessionsIn(profile, cycle) {
   const from = cycle ? new Date(cycle.startWeek + 'T00:00:00').getTime() : -Infinity;
   const to = cycle ? from + 28 * DAY_MS : Infinity;
+  return profile.sessions.filter(s => { const t = new Date(s.at).getTime(); return t >= from && t < to; });
+}
+
+export function countSessions(profile, cycle) { return sessionsIn(profile, cycle).length; }
+
+/** Calorie delle sessioni fatte nel ciclo. null se manca il peso. */
+export function cycleCalories(profile, cycle, weightKg) {
+  if (!num(weightKg) || weightKg <= 0) return null;
   let low = 0, high = 0, sessions = 0;
-  for (const s of profile.sessions) {
-    const t = new Date(s.at).getTime();
-    if (!(t >= from && t < to)) continue;
+  for (const s of sessionsIn(profile, cycle)) {
     const c = sessionCalories(s.durationSec, weightKg);
     if (!c) continue;
     low += c.low; high += c.high; sessions += 1;

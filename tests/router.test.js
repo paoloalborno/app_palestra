@@ -29,6 +29,8 @@ test('medaglie, strumenti, impostazioni, figure', () => {
 });
 test('ciclo mensile', () => {
   assert.deepEqual(parseRoute('#/p/TOPINO/cycle'), R('cycle', { profile: 'TOPINO' }));
+  assert.deepEqual(parseRoute('#/p/TOPINO/goal'), R('goal', { profile: 'TOPINO' }));
+  assert.deepEqual(parseRoute('#/p/ROSPOLA/goal'), R('goal', { profile: 'ROSPOLA' }));
 });
 test('profilo sconosciuto o percorso senza senso → scelta profilo', () => {
   assert.equal(parseRoute('#/p/PIPPO').name, 'pick');

@@ -24,10 +24,15 @@ export function addMeasure(profile, m) {
   return { ...profile, measures: cleanMeasures([...profile.measures, m]) };
 }
 
-/** Prima e ultima misura dentro il ciclo (28 giorni da startWeek); senza ciclo, tutte. null se non ce n'è nessuna. */
-export function measureSpan(measures, cycle) {
+/** Le misure dentro il ciclo (28 giorni da startWeek); senza ciclo, tutte. */
+export function measuresInCycle(measures, cycle) {
   const from = cycle ? new Date(cycle.startWeek + 'T00:00:00').getTime() : -Infinity;
   const to = cycle ? from + 28 * DAY_MS : Infinity;
-  const inside = measures.filter(m => { const t = new Date(m.at + 'T00:00:00').getTime(); return t >= from && t < to; });
+  return measures.filter(m => { const t = new Date(m.at + 'T00:00:00').getTime(); return t >= from && t < to; });
+}
+
+/** Prima e ultima misura dentro il ciclo. null se non ce n'è nessuna. */
+export function measureSpan(measures, cycle) {
+  const inside = measuresInCycle(measures, cycle);
   return inside.length ? { first: inside[0], last: inside[inside.length - 1] } : null;
 }

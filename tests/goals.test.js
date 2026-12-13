@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionCalories, cycleCalories, expectedFor, strengthChange, judge, parseMeasure } from '../js/goals.js';
+import { countSessions, sessionCalories, cycleCalories, expectedFor, strengthChange, judge, parseMeasure } from '../js/goals.js';
 import { GOALS } from '../js/data/goals.js';
 import { validateGoals } from '../js/data/schema.js';
 
@@ -66,4 +66,11 @@ test('validateGoals: segnala intervalli rovesci, id doppi e testi vuoti', () => 
   const bad = { TOPINO: { headline: '', assumptions: 'x', rows: [{ id: 'a', label: 'L', unit: 'kg', low: 2, high: 1, how: 'h', tol: null }, { id: 'a', label: '', unit: 'kg', low: 0, high: 1, how: 'h', tol: null }] } };
   const errs = validateGoals(bad);
   assert.ok(errs.length >= 3);
+});
+
+test('countSessions: sessioni dentro il ciclo, anche senza peso; senza ciclo tutte', () => {
+  const s = at => ({ id: at, sessionType: 'A', at, durationSec: 3000 });
+  const profile = { sessions: [s('2026-12-15T10:00:00.000Z'), s('2026-12-30T10:00:00.000Z'), s('2026-11-01T10:00:00.000Z')] };
+  assert.equal(countSessions(profile, { startWeek: '2026-12-14' }), 2);
+  assert.equal(countSessions(profile, null), 3);
 });

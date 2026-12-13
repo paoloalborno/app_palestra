@@ -13,15 +13,17 @@ import * as session from './ui/session.js';
 import * as exercise from './ui/exercise.js';
 import * as medals from './ui/medals.js';
 import * as cycle from './ui/cycle.js';
+import * as goal from './ui/goal.js';
 import * as tools from './ui/tools.js';
 import * as settings from './ui/settings.js';
 
 const TABS = [
   { name: 'home', label: 'Home', ico: 'home', hash: p => '#/p/' + p },
   { name: 'cycle', label: 'Mese', ico: 'calendar', hash: p => '#/p/' + p + '/cycle' },
+  { name: 'goal', label: 'Obiettivo', ico: 'target', hash: p => '#/p/' + p + '/goal' },
   { name: 'medals', label: 'Medaglie', ico: 'medal', hash: p => '#/p/' + p + '/medals' },
   { name: 'tools', label: 'Strumenti', ico: 'toolbox', hash: p => '#/p/' + p + '/tools' },
-  { name: 'settings', label: 'Impostazioni', ico: 'sliders', hash: () => '#/settings' },
+  { name: 'settings', label: 'Opzioni', ico: 'sliders', hash: () => '#/settings' },
 ];
 const tabbar = document.querySelector('#tabbar nav');
 
@@ -52,7 +54,7 @@ function soon(titolo) {
 }
 const SCREENS = {
   pick, home,
-  session, exercise, medals, cycle,
+  session, exercise, medals, cycle, goal,
   tools, settings, figure: soon('Figure'),
 };
 

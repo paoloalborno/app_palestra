@@ -72,7 +72,7 @@ a.link { text-decoration: none; display: inline-flex; align-items: center; }
 /* ---------- barra in basso */
 #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: none; justify-content: center; background: rgba(10, 10, 12, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--hair); padding-bottom: env(safe-area-inset-bottom); }
 body.has-tabs #tabbar { display: flex; }
-#tabbar nav { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 36rem; }
+#tabbar nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; max-width: 36rem; }
 .tab { position: relative; height: var(--tab-h); background: none; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; font-size: .68rem; font-weight: 600; padding: 0; transition: color .25s; }
 .tab::before { content: ''; position: absolute; top: -1px; left: 50%; width: 1.8rem; height: 2px; background: var(--accent); transform: translateX(-50%) scaleX(0); transition: transform .35s var(--ease); }
 .tab .ico { transition: transform .3s var(--ease); }
@@ -207,9 +207,9 @@ body.has-tabs #tabbar { display: flex; }
 .controls .btn { flex: 1 1 8rem; display: flex; align-items: center; justify-content: center; gap: .5rem; }
 .info h2 { margin: 1.1rem 0 .5rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
-.info ol.cues { list-style: none; padding-left: 0; counter-reset: cue; }
-.info ol.cues li { counter-increment: cue; display: grid; grid-template-columns: 2rem 1fr; gap: .7rem; align-items: baseline; }
-.info ol.cues li::before { content: counter(cue); font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--accent); }
+ol.cues { list-style: none; padding-left: 0; counter-reset: cue; display: flex; flex-direction: column; gap: .7rem; }
+ol.cues li { counter-increment: cue; display: grid; grid-template-columns: 2rem 1fr; gap: .7rem; align-items: baseline; }
+ol.cues li::before { content: counter(cue); font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--accent); }
 .info ol, .info ul { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; color: #d6d4cf; }
 .info .card { margin-top: .8rem; }
 
@@ -227,7 +227,8 @@ body.has-tabs #tabbar { display: flex; }
 
 /* ---------- varie */
 .field { display: flex; flex-direction: column; gap: .4rem; font-weight: 600; font-size: .93rem; }
-.field input { min-height: 3.2rem; border-radius: .8rem; border: 1px solid var(--hair2); background: var(--s1); padding: 0 1rem; font-weight: 400; }
+.field { min-width: 0; }
+.field input { width: 100%; min-width: 0; min-height: 3.2rem; border-radius: .8rem; border: 1px solid var(--hair2); background: var(--s1); padding: 0 1rem; font-weight: 400; }
 .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field input::placeholder { color: #66666f; }
 .summary { text-align: left; white-space: pre-wrap; font: .8rem/1.4 ui-monospace, monospace; background: var(--bg); border: 1px solid var(--hair); padding: .8rem; border-radius: .7rem; max-height: 14rem; overflow: auto; user-select: text; }
@@ -255,6 +256,19 @@ input[type="range"]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border-ra
 .seg.done { background: var(--accent); }
 .seg.current { background: transparent; border-color: var(--accent); }
 .seg-label { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* tab Obiettivo */
+.grows { gap: 0; padding: .3rem 1.1rem; }
+.grow { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 0; }
+.grow + .grow { border-top: 1px solid var(--hair); }
+.grow-label { font-weight: 600; }
+.grow-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.gcol { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.gcol-t { font-size: .78rem; color: var(--muted); }
+.gcol-v { font-family: var(--display); font-weight: 600; font-size: 1.45rem; line-height: 1.1; }
+.gcol-s { font-size: .85rem; color: var(--muted); }
+.gcol-s.good { color: var(--accent); font-weight: 600; }
+.hists { display: flex; flex-direction: column; margin-top: .4rem; }
+.hist { display: grid; grid-template-columns: 5rem 1fr auto; gap: .6rem; padding: .55rem 0; border-top: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
 .safety { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; }
 
 /* ---------- medaglie */
