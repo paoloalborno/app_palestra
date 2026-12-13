@@ -5,6 +5,7 @@ import { protectOnUpdate } from './storage.js';
 import { APP_VERSION } from './version.js';
 import { createCues } from './cues.js';
 import { h } from './ui/dom.js';
+import { icon } from './ui/icons.js';
 import * as pick from './ui/profile-pick.js';
 import * as home from './ui/home.js';
 import * as disclaimer from './ui/disclaimer.js';
@@ -15,7 +16,24 @@ import * as cycle from './ui/cycle.js';
 import * as tools from './ui/tools.js';
 import * as settings from './ui/settings.js';
 
-const ACCENT = { TOPINO: '#f59e0b', ROSPOLA: '#ec4899' };
+const TABS = [
+  { name: 'home', label: 'Home', ico: 'home', hash: p => '#/p/' + p },
+  { name: 'cycle', label: 'Mese', ico: 'calendar', hash: p => '#/p/' + p + '/cycle' },
+  { name: 'medals', label: 'Medaglie', ico: 'medal', hash: p => '#/p/' + p + '/medals' },
+  { name: 'tools', label: 'Strumenti', ico: 'toolbox', hash: p => '#/p/' + p + '/tools' },
+  { name: 'settings', label: 'Impostazioni', ico: 'sliders', hash: () => '#/settings' },
+];
+const tabbar = document.querySelector('#tabbar nav');
+
+/** Barra in basso: solo nelle schermate "principali"; sessione ed esercizio sono a tutto schermo. */
+function renderTabs(route, profile) {
+  const p = profile || store.getState().settings.lastProfile;
+  const show = !!p && TABS.some(t => t.name === route.name);
+  document.body.classList.toggle('has-tabs', show);
+  if (!show) return;
+  tabbar.replaceChildren(...TABS.map(t => h('button', { class: 'tab' + (t.name === route.name ? ' on' : ''), 'aria-current': t.name === route.name ? 'page' : null, onclick: () => navigate(t.hash(p)) },
+    icon(t.ico, { size: 24 }), t.label)));
+}
 // Prima di leggere i dati: copia di sicurezza se è la prima volta di questa versione; e si chiede ad Android di non cancellarli mai.
 try { protectOnUpdate(localStorage, APP_VERSION); } catch { /* storage non disponibile */ }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { /* non supportato */ }
@@ -58,14 +76,14 @@ function renderRoute(route) {
   if (cleanup) { cleanup(); cleanup = null; }
   if (route.name !== 'exercise' && route.name !== 'session') cues.release();
   const profile = route.params.profile;
-  document.body.style.setProperty('--accent', ACCENT[profile] || '#f59e0b');
-  document.body.dataset.profile = profile || '';
+  document.body.dataset.profile = profile || store.getState().settings.lastProfile || '';
   const prof = profile ? store.getState().profiles[profile] : null;
   document.body.dataset.theme = (prof && prof.theme) || '';
   if (profile && store.getState().settings.lastProfile !== profile) {
     store.update(s => ({ ...s, settings: { ...s.settings, lastProfile: profile } }));
   }
   cues.setMuted(!store.getState().settings.sound);
+  renderTabs(route, profile);
   const ctx = { route, store, nav: navigate, cues };
   window.scrollTo(0, 0);
   cleanup = (SCREENS[route.name] || pick).mount(app, ctx) || null;

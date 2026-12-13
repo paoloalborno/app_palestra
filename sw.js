@@ -1,9 +1,13 @@
-const CACHE = 'palestra-v10';
+const CACHE = 'palestra-v12';
 const ASSETS = [
   './',
   'index.html',
   'figure.html',
   'style.css',
+  'fonts/fredoka-600.woff2',
+  'fonts/fredoka-700.woff2',
+  'fonts/nunito-600.woff2',
+  'fonts/nunito-800.woff2',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -37,6 +41,8 @@ const ASSETS = [
   'js/ui/disclaimer.js',
   'js/ui/dialog.js',
   'js/ui/dom.js',
+  'js/ui/icons.js',
+  'js/ui/mascot.js',
   'js/ui/exercise.js',
   'js/ui/feedback.js',
   'js/ui/figure-review.js',

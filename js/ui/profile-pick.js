@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { update } from '../store.js';
+import { mascot } from './mascot.js';
 
 const NAMES = { TOPINO: 'TOPINO', ROSPOLA: 'ROSPOLA' };
 const BLURB = { TOPINO: 'Massa e postura', ROSPOLA: 'Tonificare e dimagrire' };
@@ -13,9 +14,10 @@ export function mount(root, ctx) {
     ctx.nav('#/p/' + name);
   };
   root.replaceChildren(h('div', { class: 'screen center' },
-    h('h1', {}, 'Chi si allena?'),
-    h('p', { class: 'sub' }, 'Ognuno ha i suoi dati, su questo telefono.'),
+    h('div', { class: 'pick-head' },
+      h('h1', {}, 'Chi si allena?'),
+      h('p', { class: 'sub' }, 'Ognuno ha i suoi dati, su questo telefono.')),
     ...Object.keys(NAMES).map(n => h('button', { class: 'profile-btn', 'data-profile': n, onclick: () => choose(n) },
-      h('span', { class: 'profile-name' }, NAMES[n]),
-      h('span', { class: 'profile-blurb' }, BLURB[n])))));
+      mascot(n, { mood: 'happy', size: 118 }),
+      h('span', {}, h('span', { class: 'profile-name' }, NAMES[n]), h('span', { class: 'profile-blurb' }, BLURB[n]))))));
 }
