@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revisione figure</title>
+<style>body{margin:0;background:#111827}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { mountFigureReview } from './js/ui/figure-review.js';
+import { EXERCISES } from './js/data/exercises.js';
+import { makePose } from './js/figure/skeleton.js';
+// Pagina di sviluppo: con il catalogo vuoto mostra un esercizio di prova.
+const demo = [{
+  id: 'demo-squat', name: 'Squat (prova)', variants: [],
+  figure: { view: 'side', label: 'squat', highlight: ['quads', 'glutes'],
+    props: [{ type: 'mat', at: [100, 100] }],
+    arrows: [{ from: [150, 40], to: [150, 70] }],
+    poses: [
+      makePose({ root: [100, 61], arm: { shoulder: 0 }, ground: 'feet' }),
+      makePose({ root: [100, 70], torso: 35, arm: { shoulder: 85 }, leg: { hip: 95, knee: 105, ankle: 10 }, ground: 'feet' }),
+    ] },
+}];
+mountFigureReview(document.getElementById('root'), EXERCISES.length ? EXERCISES : demo);
+</script>
+</body>
+</html>
