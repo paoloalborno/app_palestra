@@ -78,3 +78,9 @@ Pubblicato su `origin/main`, un passo per volta:
 6. **Icona dell'app** (v16): TOPINO e ROSPOLA insieme, 4 PNG rigenerati con Chrome headless.
 
 Da fare / non verificato sul telefono reale: aspetto dell'icona maskable su Android, resa dei font al primo avvio offline, transizioni su Chrome Android; schermata "Cambio manubri" e celebrazione di fine sessione non provate con uno screenshot; tema "neon"/"notte" da riguardare con il nuovo stile; `figure.html` (galleria) ha ancora il vecchio stile scuro.
+
+## Aggiornamento v23–v27 (2026-12-13)
+- v23 font più leggibili; v24 suoni nuovi (segnali 3-2-1, metà tempo, inizio lavoro) e volume in Opzioni; v25 dettagli esercizio in pannelli strutturati; v26 tab **Obiettivo** con misure personali; v27 scale grafiche comuni e pannello unico dei progressi in home.
+- Dati nuovi: `profile.measures`, `settings.volume` (con migrazione e test). Documento di progetto: `docs/superpowers/specs/2026-12-13-audio-dettagli-armonia-design.md`.
+- **Non verificato sul telefono reale:** ascolto dei suoni e volume, caricamento font offline, transizioni su Chrome Android. Neon/ROSPOLA controllati solo a campione.
+- Da fare eventualmente: `figure.html` ha ancora il vecchio stile scuro; l'emoji nel messaggio "settimana di pausa" va tolta per coerenza con "niente emoji".

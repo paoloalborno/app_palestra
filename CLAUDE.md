@@ -19,11 +19,11 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - `figure.html` – galleria di revisione di tutte le figure (si apre anche da Impostazioni)
 - `js/app.js` guscio + `router.js` (hash `#/p/TOPINO/…`) + `store.js` (stato in memoria + salvataggio)
 - `js/storage.js` – stato in `localStorage` (chiave `palestra`, con `version` e migrazioni), backup/ripristino
-- `js/time.js` (settimana lun–dom, ciclo di 4 settimane), `progression.js`, `gamification.js`, `player.js` (timer calcolato dall'orologio), `cues.js` (suoni, vibrazione, schermo acceso)
+- `js/time.js` (settimana lun–dom, ciclo di 4 settimane), `progression.js`, `gamification.js`, `player.js` (timer calcolato dall'orologio), `cues.js` (suoni, vibrazione, schermo acceso) Inoltre `goals.js` (calorie stimate, confronto atteso/misurato), `measures.js` (misure di peso e vita), `details.js` (celle dei dettagli di un esercizio), `sounds.js` (le voci dei suoni).
 - `js/figure/` – omino a scheletro (`skeleton.js`) e disegno SVG animato (`render.js`)
-- `js/data/` – **dati**: `exercises.js` (+ `ex/`), `plans.js` (le schede), `tools.js` (Strumenti), `schema.js` (validatori e stima delle durate)
-- `js/ui/` – schermate (scelta profilo, home, sessione, esercizio, feedback, celebrazione, medaglie, mese, strumenti, impostazioni) + componenti: `icons.js` (icone SVG), `mascot.js` (mascotte TOPINO/ROSPOLA), `dialog.js` (conferme)
-- `fonts/` – Barlow Condensed e Atkinson Hyperlegible (woff2, inclusi per funzionare offline); `js/version.js` – `APP_VERSION`, uguale a `CACHE` di `sw.js` (lo verifica un test)
+- `js/data/` – **dati**: `exercises.js` (+ `ex/`), `plans.js` (le schede), `tools.js` (Strumenti), `schema.js` (validatori e stima delle durate) `goals.js` = intervalli attesi in 4 settimane per profilo (tab Obiettivo).
+- `js/ui/` – schermate (scelta profilo, home, sessione, esercizio, feedback, celebrazione, medaglie, mese, obiettivo (`goal.js`), strumenti, impostazioni) + componenti: `icons.js` (icone SVG), `mascot.js` (mascotte TOPINO/ROSPOLA), `dialog.js` (conferme) `stats.js` (pannelli numerici dei dettagli).
+- `fonts/` – Barlow Condensed e Atkinson Hyperlegible (woff2, inclusi per funzionare offline); `js/version.js` – `APP_VERSION`, uguale a `CACHE` di `sw.js` (lo verifica un test) Font: Barlow Condensed (titoli e numeri) e Atkinson Hyperlegible (testo, per la leggibilità).
 - `tests/` – test della logica e dei dati; `tools/` – strumenti di sviluppo (nessun dato)
 
 ## Grafica (stile "palestra premium")
@@ -31,13 +31,14 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - Font: Barlow Condensed (titoli e numeri) + Atkinson Hyperlegible (testo), in `fonts/` per l'offline. Icone SVG a linea in `js/ui/icons.js`.
 - Ogni profilo ha un emblema a linea (`js/ui/mascot.js`: topo e rospo, solo contorni, nel colore del profilo): è il tasto per cambiare profilo nella home e l'icona dell'app li mostra insieme (si rigenera con Chrome headless da `mascotSvg`). Niente espressioni, niente fumetto.
 - Livello = anello sottile (`js/ui/ring.js`); medaglie = dischi a contorno col colore del grado (bronzo/argento/oro); lista allenamenti con lettera condensata, divisore e freccia.
-- Barra di navigazione in basso (Home, Mese, Medaglie, Strumenti, Impostazioni), voce attiva con tratto d'accento; sessione ed esercizio a tutto schermo. Transizioni con View Transitions (`navDirection` in `router.js`), ripiego CSS, rispettano "riduci animazioni".
+- Barra di navigazione in basso (Home, Mese, Obiettivo, Medaglie, Strumenti, Opzioni), voce attiva con tratto d'accento; sessione ed esercizio a tutto schermo. Transizioni con View Transitions (`navDirection` in `router.js`), ripiego CSS, rispettano "riduci animazioni".
 - Esercizio: barra del tempo totale che scende a 0 (`player.progress()`); timer enorme in condensato; il recupero cambia colore della barra e della didascalia.
 - L'utente ha detto prima "troppo da app AI" e poi "troppo cartoonoso, più da palestra premium": niente mascotte con facce, niente colori pastello, niente schede tutte uguali con ombra dura.
 
 ## Regole da non rompere
 - **Una sessione settimanale conta solo se lanciata con "Inizia sessione"** e viene salvata per intero alla fine; "Ricomincia da zero" (`discardSession`) annulla XP e serie fatti dentro. Gli esercizi fatti da soli non contano per la settimana.
 - **I dati dell'utente non si toccano negli aggiornamenti.** Al primo avvio di ogni versione l'app copia i dati in `palestra.preupdate` (`protectOnUpdate`) e chiede `storage.persist()`. Stanno solo in `localStorage`: il service worker non li tocca. Se cambia la forma dei dati: aggiungere i campi nuovi a `defaultProfile` (`migrate` li completa) o una migrazione per salto di `version`, con test (`tests/persistence.test.js`).
+  - Nel profilo ci sono anche `measures` (peso/vita inseriti dall'utente nella tab Obiettivo, solo sul telefono, **mai nel repo**) e nelle impostazioni `volume` (0–100, default 80): i vecchi dati senza questi campi vengono completati e i valori rotti scartati (test in `tests/persistence.test.js`).
 - **"Mese" = ciclo di 4 settimane di allenamento (8 sessioni)**, non il mese di calendario. La scheda del mese dopo si cambia modificando i dati in `js/data/plans.js` (e `planId`), non il codice.
 - **Una sola coppia di manubri, condivisa.** In ogni parte di ogni sessione solo UN profilo usa i manubri (test in `tests/data.test.js`); le parti corrispondenti durano uguale ±4 minuti; sessioni 55–65 minuti.
 - Gamification mai punitiva: niente serie azzerate per un giorno saltato, messaggi gentili.
@@ -60,3 +61,8 @@ Se compare solo "Aggiungi a schermata Home": si sta usando l'app GitHub / un alt
 
 ## Limiti PWA
 Niente Bluetooth a basso livello né sensori in background. Se serviranno, valutare Capacitor/app nativa.
+
+## Tab Obiettivo e armonia grafica
+- Obiettivo: tabella "atteso in 4 settimane" (da `js/data/goals.js`), le misure dell'utente, giudizio mai rosso ("In linea" / "Ancora presto per dirlo" / "Un po' sotto…" / "Un po' sopra…"), calorie solo se c'è il peso. Sono stime prudenti, non consigli medici.
+- Scale CSS in `:root` (`--sp-*`, `--r-panel`, `--r-inner`, `--fs-*`): usarle per nuovi pannelli. Home e Opzioni raggruppano le voci in un solo pannello con linee sottili.
+- Suoni: voci in `js/sounds.js`, mix/compressore in `js/cues.js`; `tools/audio-check.mjs` li renderizza offline (serve `node tools/serve.mjs`). L'ascolto vero va fatto sul telefono.
