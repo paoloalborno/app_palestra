@@ -2,6 +2,8 @@
 import { h } from './dom.js';
 import { icon } from './icons.js';
 import { createFigure } from '../figure/render.js';
+import { detailCells, muscleLabel } from '../details.js';
+import { statPanel, setProgress } from './stats.js';
 import { createPlayer } from '../player.js';
 import { bestCue } from '../cues.js';
 import { stepFor } from '../progression.js';
@@ -69,7 +71,10 @@ export function mount(root, ctx) {
       continueSession(ctx, name, fromId);
     } }, 'Salta', icon('skip', { size: 16, stroke: 2.6 })) : h('span'));
 
+  const setProg = setProgress(p.sets);
+  const muscles = ex.muscles.map(muscleLabel).filter(Boolean);
   const info = h('div', { class: 'info' },
+    muscles.length > 0 && h('div', { class: 'tags' }, ...muscles.map(m => h('span', { class: 'chip' }, m))),
     h('h2', {}, 'Come si fa'),
     h('ol', { class: 'cues' }, ...ex.cues.map(c => h('li', {}, c))),
     h('h2', {}, 'Errori comuni'),
@@ -81,7 +86,8 @@ export function mount(root, ctx) {
   const screen = h('div', { class: 'screen exercise', 'data-phase': 'ready' },
     topBar, figBox,
     h('h1', { class: 'ex-title' }, ex.name),
-    h('div', { class: 'sub' }, prescriptionText(ex, p) + ' · recupero ' + p.restSec + ' s' + (step.kg != null ? ' · ' + step.kg + ' kg per mano' : '')),
+    statPanel(detailCells(ex, p, step)),
+    setProg,
     ex.variants.length > 0 && h('div', { class: 'small' }, 'Livello: ' + (ex.variants[step.variant] || ex.variants[0]).name),
     bar, stage, controls, modeBtn, info);
   root.replaceChildren(screen);
@@ -137,6 +143,7 @@ export function mount(root, ctx) {
 
   const refresh = () => {
     const s = player.state();
+    setProg.update(setsDone, s.phase !== 'ready' && s.phase !== 'done');
     const key = s.phase + '|' + paused + '|' + s.set + '|' + s.side;
     const guidedNow = key !== layoutKey ? (layoutKey = key, layout(s)) : ex.mode === 'time' || guided;
     if (s.phase === 'ready') {
@@ -149,7 +156,7 @@ export function mount(root, ctx) {
       else if (guidedNow) big.textContent = s.rep + '/' + (step.reps || p.reps[1]);
       else big.textContent = 'Serie ' + s.set;
       caption.textContent = paused ? 'In pausa' : ex.mode === 'reps' && guidedNow ? PHASE_TEXT[s.repPhase] || '' : ex.mode === 'reps' ? 'Fai ' + step.reps + ' ripetizioni, poi tocca «Serie fatta»' : 'Tieni';
-      sub.textContent = side + 'Serie ' + s.set + ' di ' + s.sets;
+      sub.textContent = s.side ? SIDE_TEXT[s.side] : '';
     } else if (s.phase === 'rest') {
       big.textContent = secs(s.remainingMs);
       caption.textContent = paused ? 'In pausa' : 'Recupero';

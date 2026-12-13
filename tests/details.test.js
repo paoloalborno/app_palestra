@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detailCells, setSegments } from '../js/details.js';
+import { detailCells, setSegments, muscleLabel } from '../js/details.js';
 
 const timedEx = { mode: 'time', perSide: false };
 const repsEx = { mode: 'reps', perSide: false };
@@ -38,4 +38,10 @@ test('setSegments: valori fuori scala restano limitati', () => {
   assert.deepEqual(setSegments(2, 5, true), ['done', 'done']);
   assert.deepEqual(setSegments(2, -1, true), ['current', 'todo']);
   assert.deepEqual(setSegments(0, 0, true), []);
+});
+test('muscleLabel: nomi italiani per tutti i muscoli dei dati; sconosciuto → null', async () => {
+  const { EXERCISES } = await import('../js/data/exercises.js');
+  for (const id of new Set(EXERCISES.flatMap(e => e.muscles))) assert.ok(muscleLabel(id), 'manca il nome di ' + id);
+  assert.equal(muscleLabel('glutes'), 'Glutei');
+  assert.equal(muscleLabel('xyz'), null);
 });

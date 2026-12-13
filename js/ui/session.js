@@ -190,7 +190,9 @@ function listScreen(root, ctx, name, session) {
         return h('button', { class: 'ex-row ' + state, 'data-ex': p.exerciseId, onclick: () => open(p.exerciseId) },
           h('span', { class: 'check' }, state === 'done' ? icon('check', { size: 14, stroke: 3.4 }) : state === 'skipped' ? icon('minus', { size: 14, stroke: 3 }) : null),
           h('span', { class: 'ex-name' }, ex.name),
-          h('span', { class: 'small' }, prescriptionText(ex, p)));
+          h('span', { class: 'ex-meta' },
+            h('span', { class: 'ex-rx' }, prescriptionText(ex, p)),
+            p.startKg != null && h('span', { class: 'kg-chip' }, String(prof.loads[p.exerciseId] ?? p.startKg).replace('.', ',') + ' kg')));
       }));
   };
   root.replaceChildren(h('div', { class: 'screen' },

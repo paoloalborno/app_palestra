@@ -19,3 +19,9 @@ export function setSegments(total, done, running) {
   const d = Math.min(n, Math.max(0, Math.floor(done)));
   return Array.from({ length: n }, (_, i) => (i < d ? 'done' : i === d && running ? 'current' : 'todo'));
 }
+
+const MUSCLES = { back: 'Schiena', core: 'Core', shoulders: 'Spalle', quads: 'Quadricipiti', glutes: 'Glutei', chest: 'Petto',
+  triceps: 'Tricipiti', biceps: 'Bicipiti', forearms: 'Avambracci', hamstrings: 'Femorali', neck: 'Collo' };
+
+/** Nome italiano di un muscolo dei dati, o null se non lo conosciamo. */
+export function muscleLabel(id) { return MUSCLES[id] ?? null; }

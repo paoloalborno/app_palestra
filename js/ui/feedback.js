@@ -23,8 +23,9 @@ export function describeStep(ex, cur, to) {
 export function mountFeedback(root, ctx, o) {
   const bells = o.step.kg != null;
   let kg = o.step.kg;
-  const kgLabel = h('strong', { class: 'kg' }, kg + ' kg');
-  const setKg = v => { kg = Math.min(8, Math.max(1, v)); kgLabel.textContent = kg + ' kg'; };
+  const kgNum = h('span', {}, String(kg));
+  const kgLabel = h('strong', { class: 'kg' }, kgNum, h('span', { class: 'kg-unit' }, ' kg'));
+  const setKg = v => { kg = Math.min(8, Math.max(1, v)); kgNum.textContent = String(kg); };
 
   const choose = feedback => {
     const at = new Date();

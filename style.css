@@ -179,7 +179,9 @@ body.has-tabs #tabbar { display: flex; }
 .ex-row.skipped .check { border-style: dashed; color: var(--muted); }
 .ex-row.done .ex-name, .ex-row.skipped .ex-name { color: var(--muted); }
 .ex-name { font-weight: 600; }
-.ex-row .small { font-variant-numeric: tabular-nums; }
+.ex-meta { display: flex; align-items: center; gap: .55rem; justify-content: flex-end; }
+.ex-rx { font-family: var(--display); font-weight: 600; font-size: 1.15rem; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kg-chip { font-size: .78rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: .15rem .6rem; white-space: nowrap; }
 .swap-badge { width: 5rem; height: 5rem; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: grid; place-items: center; }
 
 /* ---------- esercizio */
@@ -204,6 +206,10 @@ body.has-tabs #tabbar { display: flex; }
 .controls { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; }
 .controls .btn { flex: 1 1 8rem; display: flex; align-items: center; justify-content: center; gap: .5rem; }
 .info h2 { margin: 1.1rem 0 .5rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.info ol.cues { list-style: none; padding-left: 0; counter-reset: cue; }
+.info ol.cues li { counter-increment: cue; display: grid; grid-template-columns: 2rem 1fr; gap: .7rem; align-items: baseline; }
+.info ol.cues li::before { content: counter(cue); font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--accent); }
 .info ol, .info ul { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; color: #d6d4cf; }
 .info .card { margin-top: .8rem; }
 
@@ -214,7 +220,9 @@ body.has-tabs #tabbar { display: flex; }
 .btn.fb.hard { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
 .kg-box .center-row { justify-content: center; align-items: center; gap: 1.2rem; }
 .kg-box .btn { min-width: 3.5rem; }
-.kg { font-family: var(--display); font-size: 2.8rem; min-width: 6rem; text-align: center; }
+.kg { font-family: var(--display); font-weight: 700; font-size: 3.6rem; line-height: 1; min-width: 7rem; text-align: center; }
+.kg-unit { font-size: 1.4rem; font-weight: 600; color: var(--muted); }
+.kg-box .btn { width: 3.8rem; height: 3.8rem; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .suggestion { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--accent-soft); }
 
 /* ---------- varie */
