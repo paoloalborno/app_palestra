@@ -1,2 +1,5 @@
 # Screenshot e materiale di riferimento (locale, non va committato)
 material/
+
+# Scratch locale degli agenti
+.superpowers/
