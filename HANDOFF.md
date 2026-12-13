@@ -1,56 +1,33 @@
 # Handoff – App Palestra
 
 ## Obiettivo e contesto
-App per Android, realizzata come PWA (web app installabile) con Claude Code. Fase 1 conclusa: app di esempio con una sola schermata "Work in progress", pubblicata e installata sul telefono dell'utente. Prossima fase: l'utente descrive come deve funzionare l'app vera e la sviluppiamo sopra questa base.
+PWA per Android (HTML/CSS/JS vanilla, nessun build) per due persone che si allenano in casa, ~8 m², due tappetini affiancati, sedie e **una sola coppia di manubri regolabili 2–8 kg per mano**, condivisa. Profili:
+- **TOPINO**: crescere di massa (spalle, braccia, petto, addominali) + postura; cervicale leggermente delicata; principiante a corpo libero, quindi si parte facile.
+- **ROSPOLA**: dimagrire e tonificare (glutei, gambe, braccia, addome); cardio a basso impatto.
+Ognuno usa il proprio telefono: nessun server, dati solo in `localStorage`.
 
-## Requisiti
-- Android, installabile dalla schermata Home, a schermo intero, funzionante offline.
-- Gratuita: nessun costo di hosting o di store.
-- Aggiornabile subito senza reinstallare.
-- **Requisiti funzionali dell'app: non ancora forniti.** L'utente li descriverà all'inizio della nuova chat.
+## Stato attuale (v1, completa)
+- Scelta profilo → home con le 2 sessioni settimanali (A/B, ~60'), "Prossima" in alternanza, livello/XP, serie, mese, accesso a Strumenti, Medaglie, Impostazioni.
+- 46 esercizi con figura animata a scheletro (2–3 pose, frecce, muscoli evidenziati), 3 indicazioni, errori comuni, versione più facile/difficile. Ogni esercizio si lancia da solo oppure dentro la sessione.
+- Esercizio: serie, ripetizioni guidate (discesa/pausa/salita) o manuali, timer a tempo, recupero con +15 s, cambio lato, suoni + vibrazione + schermo acceso, feedback Facile/Giusto/Troppo duro e suggerimento di progressione (ripetizioni → tempo sotto tensione → variante → kg, max 8).
+- Sessione = riscaldamento → parte 1 → **Cambio manubri** (schermata con chi li prende e quanti kg) → parte 2 → defaticamento; si può interrompere e riprendere.
+- Gamification: XP, livelli con titoli per profilo, serie settimanale con scudo, 8 medaglie (alcune bronzo/argento/oro), premi sbloccabili (temi Notte/Neon, titolo, cornice), celebrazione con coriandoli, **mese = 4 settimane (8 sessioni)** con obiettivo personale, premio reale, trofeo e testo "Dati per la nuova scheda" da copiare.
+- Strumenti (cosa serve, facoltativi da comprare e come fare senza, sicurezza), Impostazioni (audio, esporta/importa backup, versione).
+- Offline e installabile; gli aggiornamenti non toccano i dati (testato: `tests/persistence.test.js` e prova con cambio di `CACHE`).
 
-## Criteri di accettazione (fase 1, soddisfatti)
-- Il sito risponde in HTTPS e Chrome desktop headless non riporta errori di installabilità.
-- Sul telefono, da Chrome, compare "Installa app" e l'app si installa (confermato dall'utente: "funziona").
+## Come si lavora
+- `npm test` (≈180 test). Server locale `node tools/serve.mjs`. Vedi `CLAUDE.md` per struttura e regole.
+- Le schede sono **dati** in `js/data/plans.js`; gli esercizi in `js/data/ex/`. Nuova scheda del mese = nuovo `planId` e nuovi dati; `tests/data.test.js` controlla durate (55–65'), una sola coppia di manubri per parte e bilanciamento ±4' tra i due profili.
+- Dopo ogni modifica pubblicabile: `ASSETS` e `CACHE` in `sw.js`, test verdi, push su `main`.
 
-## Decisioni architetturali
-- **PWA vanilla (HTML/CSS/JS, nessun build)**: è l'opzione più veloce, suggerita dall'utente stesso; sufficiente finché non servono Bluetooth o sensori in background. Se serviranno, valutare Capacitor/app nativa.
-- **GitHub Pages su repo pubblico**: è gratis; il repo privato con Pages richiede un piano a pagamento. L'utente ha accettato il repo pubblico. Quindi **nel repo non vanno mai messi segreti o dati personali**.
-- **Service worker network-first con fallback cache**: aggiornamenti immediati e offline. Se aggiungi file da usare offline, aggiornali in `ASSETS` e incrementa `CACHE` (ora `palestra-v2`).
-- **Icone separate**: `icon-*` (any, quadrato arrotondato) e `maskable-*` (a tutto sfondo, contenuto nella safe zone). Con un'unica immagine come "any maskable" Android la metteva su sfondo bianco o la tagliava.
-- **Percorsi relativi** (`./`, `icons/…`) perché il sito vive in `/app_palestra/`.
+## Decisioni importanti
+- Omino a scheletro generato da pose (scelta dell'utente: "semplici, con dettagli per non sbagliare") invece di disegni a mano.
+- Una sola coppia di manubri → sessioni "a metà alternate": TOPINO ha i manubri nella parte 1 della A e nella parte 2 della B, ROSPOLA al contrario.
+- Il timer calcola dall'orologio (non dai tick): resta corretto con lo schermo spento o l'app in background.
+- Gamification senza colpe: la serie ha uno scudo, i messaggi sono gentili, il trofeo del mese non è mai "assente" (almeno bronzo).
+- Profile.steps/theme e route `cycle` aggiunti rispetto al piano iniziale (vedi ledger dei rulings nel messaggio finale della v1).
 
-## Alternative scartate
-- **Hosting su Wi-Fi locale**: Chrome non permette l'installazione senza HTTPS (verrebbe solo un collegamento).
-- **Vercel/Netlify**: non installati; GitHub Pages bastava, essendo `gh` già autenticato.
-- **App nativa / Capacitor**: troppo per un esempio. Da rivalutare solo se servono funzioni hardware.
-
-## Stato attuale
-- Fatto: app esempio, CLAUDE.md, manifest, service worker, icone, deploy su Pages, installazione verificata dall'utente, `.gitignore` con `material/`.
-- Rotto: niente.
-- Nota sul debug passato: "Installa app" non compariva perché l'utente era sulla pagina del repo (`github.com`) o nell'app GitHub, non sul sito (`github.io`). Il sito era a posto.
-
-## Stack, vincoli e convenzioni
-- HTML + CSS + JS vanilla; nessuna dipendenza.
-- UI e commenti in italiano.
-- Deploy: push su `main` → Pages ripubblica in circa 1 minuto.
-- Ambiente: Windows 11, `gh` autenticato come `paoloalborno`, Node 24, Chrome installato (utile per verificare l'installabilità via DevTools Protocol, `Page.getInstallabilityErrors`).
-- Tono dell'utente: vuole velocità e soluzioni semplici ("velocissimo").
-
-## Artefatti
-- Cartella progetto: `C:\Users\onlym\Desktop\SVILUPPO\app_palestra`
-- File: `index.html`, `style.css`, `manifest.json`, `sw.js`, `icons/`, `CLAUDE.md`, `README.md` (vuoto)
-- Sito: https://paoloalborno.github.io/app_palestra/
-- Repo: https://github.com/paoloalborno/app_palestra (`main`)
-- `material/`: screenshot dell'utente dal telefono (screen_1, screen_2), **solo locale, non committare**.
-
-## Domande aperte
-- Come deve funzionare l'app (funzioni, schermate, dati)?
-- I dati vanno salvati solo sul telefono (localStorage/IndexedDB) o serve un backend/sincronizzazione? Con il repo pubblico, niente dati sul repo.
-- Serve il design in stile Material? L'utente ha nominato "material" solo come nome della cartella degli screenshot, non come richiesta di stile.
-- Servono notifiche, o accesso a hardware che le PWA non coprono bene?
-
-## Prossimi passi
-1. Aprire la nuova chat nella cartella del progetto e farsi descrivere dall'utente il funzionamento dell'app.
-2. Tradurre la descrizione in requisiti e schermate, poi scegliere dove salvare i dati.
-3. Sviluppare per piccoli passi, con push su `main` e verifica sul telefono dopo ogni passo.
+## Da fare / idee
+- La scheda del mese 2: l'utente porta i "Dati per la nuova scheda" copiati dal mese 1.
+- Possibili: passo "+secondi" nella progressione degli esercizi a tempo; scelta tra più titoli; circuito a giri per il cardio di ROSPOLA (ora sono 3 blocchi a tempo consecutivi); nomi leggibili nel riepilogo "Dati per la nuova scheda".
+- Verifica sul telefono reale di suoni, vibrazione e schermo acceso (in prova automatica non si sentono).

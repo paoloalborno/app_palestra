@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { STORAGE_KEY, defaultState, load, save, migrate, exportJson, importJson } from '../js/storage.js';
+import { awardExercise, awardSession, evaluateMedals, startCycle } from '../js/gamification.js';
+
+const fakeStorage = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), _m: m }; };
+
+/** Stato "vissuto": XP, medaglie, ciclo, carichi, feedback, tema, sessione in corso. */
+function livedState() {
+  const s = defaultState();
+  let p = s.profiles.TOPINO;
+  const at = new Date(2026, 11, 14, 10);
+  p = awardExercise(p, { sessionId: 'se-1', exerciseId: 'floor-press', setsDone: 3, feedback: 'easy', kg: 4, at }).profile;
+  p = awardSession(p, { sessionId: 'se-1', sessionType: 'A', at, durationSec: 3500 }).profile;
+  p = evaluateMedals(p, ['floor-press'], at).profile;
+  p = startCycle(p, { startWeek: '2026-12-14', goalSessions: 8, personalGoal: '10 piegamenti', reward: 'pizza' });
+  p = { ...p, variants: { piegamenti: 1 }, steps: { 'floor-press': { reps: 10, tempo: 1 } }, theme: 'notte',
+    inProgress: { sessionId: 'se-2', sessionType: 'B', startedAt: at.toISOString(), doneIds: ['ponte-glutei'], skippedIds: [], swapDone: false } };
+  s.profiles.TOPINO = p;
+  s.settings = { lastProfile: 'TOPINO', sound: false, disclaimerSeen: true };
+  return s;
+}
+
+test('un aggiornamento dell\'app (moduli ricaricati) non cambia lo stato salvato', async () => {
+  const st = fakeStorage();
+  const before = livedState();
+  save(before, st);
+  // "aggiornamento": si ricarica il modulo storage come farebbe il browser con la nuova versione
+  const fresh = await import('../js/storage.js?update=' + Date.now());
+  assert.deepEqual(fresh.load(st), before);
+});
+test('migrate di uno stato version:1 non perde nessun campo, nemmeno quelli aggiunti dopo', () => {
+  const before = livedState();
+  const copy = JSON.parse(JSON.stringify(before));
+  copy.profiles.TOPINO.campoFuturo = 'x';             // un campo che questa versione non conosce
+  const after = migrate(copy);
+  assert.deepEqual(after.profiles.TOPINO.medals, before.profiles.TOPINO.medals);
+  assert.equal(after.profiles.TOPINO.xp, before.profiles.TOPINO.xp);
+  assert.deepEqual(after.profiles.TOPINO.cycles, before.profiles.TOPINO.cycles);
+  assert.deepEqual(after.profiles.TOPINO.inProgress, before.profiles.TOPINO.inProgress);
+  assert.equal(after.profiles.TOPINO.theme, 'notte');
+  assert.equal(after.profiles.TOPINO.campoFuturo, 'x');
+  assert.deepEqual(after.settings, before.settings);
+});
+test('esporta → azzera → importa restituisce lo stesso stato e tiene la copia precedente', () => {
+  const st = fakeStorage();
+  const before = livedState();
+  save(before, st);
+  const backup = exportJson(load(st));
+  const other = fakeStorage();
+  save(defaultState(), other);
+  const r = importJson(backup, other);
+  assert.equal(r.ok, true);
+  assert.deepEqual(load(other), before);
+  assert.ok(other.getItem('palestra.prev'), 'la copia dello stato precedente resta');
+});
+test('dati corrotti: stato di default ma l\'originale è conservato in palestra.corrupt', () => {
+  const st = fakeStorage();
+  st.setItem(STORAGE_KEY, '{non json');
+  assert.deepEqual(load(st), defaultState());
+  assert.equal(st.getItem('palestra.corrupt'), '{non json');
+});
+test('il service worker non tocca i dati: niente localStorage e cancella solo le cache con nome diverso da CACHE', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.ok(!/localStorage/.test(sw));
+  assert.ok(/k !== CACHE/.test(sw), 'deve cancellare solo le cache diverse da CACHE');
+  assert.ok(!/caches\.delete\(\s*['"]palestra['"]/.test(sw));
+  assert.ok(!/indexedDB/.test(sw));
+});
+test('sw.js elenca tutti i file di js/, lo stile, il manifest e le icone', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const walk = d => readdirSync(new URL('../' + d + '/', import.meta.url)).flatMap(f => (statSync(new URL('../' + d + '/' + f, import.meta.url)).isDirectory() ? walk(d + '/' + f) : [d + '/' + f]));
+  const missing = [...walk('js'), 'style.css', 'manifest.json', 'index.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'].filter(f => !sw.includes("'" + f + "'"));
+  assert.deepEqual(missing, []);
+});

@@ -56,3 +56,8 @@ function render(route) {
 // L'audio su Android parte solo dopo un tocco: al primo tocco lo sblocchiamo.
 addEventListener('pointerdown', () => cues.unlock(), { once: true });
 startRouter(render);
+
+// Funziona offline e si aggiorna da sola (sw.js: network-first). I dati stanno in localStorage e il SW non li tocca.
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* senza SW l'app funziona comunque online */ }));
+}

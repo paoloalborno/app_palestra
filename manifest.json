@@ -2,7 +2,7 @@
   "id": "./",
   "name": "App Palestra",
   "short_name": "Palestra",
-  "description": "App Palestra - work in progress",
+  "description": "Allenamenti a casa con figure, timer e gamification",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
