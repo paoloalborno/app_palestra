@@ -24,7 +24,9 @@ const demo = [{
       makePose({ root: [100, 70], torso: 35, arm: { shoulder: 85 }, leg: { hip: 95, knee: 105, ankle: 10 }, ground: 'feet' }),
     ] },
 }];
-mountFigureReview(document.getElementById('root'), EXERCISES.length ? EXERCISES : demo);
+const only = new URLSearchParams(location.search).get('ids');
+const list = EXERCISES.length ? EXERCISES : demo;
+mountFigureReview(document.getElementById('root'), only ? list.filter(e => only.split(',').includes(e.id)) : list);
 </script>
 </body>
 </html>

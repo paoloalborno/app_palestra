@@ -88,3 +88,36 @@ test('schede: tutte valide', () => {
   const map = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
   for (const plan of Object.values(PLANS)) assert.deepEqual(validatePlan(plan, map), [], plan.id);
 });
+
+// ---- Task 5: catalogo, riscaldamento / core / defaticamento ----
+const GRUPPO_1 = {
+  warmup: ['gatto-cammello', 'cerchi-spalle', 'libro-aperto', 'angeli-pavimento', 'marcia-sul-posto', 'cerchi-anca', 'attivazione-glutei'],
+  core: ['chin-tuck', 'plank', 'dead-bug', 'crunch-lento', 'plank-laterale', 'alzate-gambe', 'bicycle-crunch', 'russian-twist'],
+  cooldown: ['stretch-petto', 'stretch-collo', 'posizione-bambino', 'stretch-quadricipiti', 'stretch-glutei', 'stretch-schiena'],
+};
+test('catalogo 1: i 21 esercizi esistono con il gruppo giusto', () => {
+  for (const [group, ids] of Object.entries(GRUPPO_1)) {
+    for (const id of ids) {
+      const e = EXERCISES.find(x => x.id === id);
+      assert.ok(e, 'manca ' + id);
+      assert.equal(e.group, group, id);
+    }
+  }
+});
+test('catalogo 1: chin-tuck è sicuro per il collo e senza manubri', () => {
+  const e = EXERCISES.find(x => x.id === 'chin-tuck');
+  assert.ok(e.tags.includes('neck-safe'));
+  assert.ok(!e.tags.includes('dumbbell') && !e.tags.includes('dumbbell-optional'));
+  assert.ok(e.cues.join(' ').toLowerCase().includes('non forzare'));
+});
+test('catalogo 1: gli esercizi unilaterali sono perSide', () => {
+  for (const id of ['plank-laterale', 'libro-aperto', 'stretch-quadricipiti', 'stretch-glutei', 'stretch-collo']) {
+    assert.equal(EXERCISES.find(x => x.id === id).perSide, true, id);
+  }
+});
+test('catalogo 1: nessun esercizio con il tag jump e gli stretch/plank sono a tempo', () => {
+  assert.ok(EXERCISES.every(e => !e.tags.includes('jump')));
+  for (const id of ['plank', 'plank-laterale', 'stretch-petto', 'stretch-collo', 'posizione-bambino', 'stretch-quadricipiti', 'stretch-glutei', 'stretch-schiena', 'marcia-sul-posto', 'cerchi-anca', 'cerchi-spalle']) {
+    assert.equal(EXERCISES.find(x => x.id === id).mode, 'time', id);
+  }
+});

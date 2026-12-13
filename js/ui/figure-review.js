@@ -6,9 +6,9 @@ import { checkPose } from '../figure/skeleton.js';
 export function mountFigureReview(root, items = EXERCISES) {
   root.innerHTML = '';
   const style = document.createElement('style');
-  style.textContent = '.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px;padding:12px}' +
+  style.textContent = '.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:12px;padding:12px}' +
     '.rv .c{background:#1f2937;border-radius:12px;padding:10px;color:#e5e7eb;font:14px system-ui}' +
-    '.rv h3{margin:0 0 6px;font-size:15px}.rv .row{display:flex;flex-wrap:wrap;gap:6px}.rv .row>div{flex:1 1 150px;background:#111827;border-radius:8px}' +
+    '.rv h3{margin:0 0 6px;font-size:15px}.rv .row{display:flex;flex-wrap:wrap;gap:6px}.rv .row>div{flex:1 1 190px;background:#111827;border-radius:8px}' +
     '.rv svg{width:100%;height:auto;display:block}.rv .err{color:#f87171;font-size:12px;margin-top:4px}.rv small{color:#9ca3af}';
   root.appendChild(style);
   const grid = document.createElement('div'); grid.className = 'rv'; root.appendChild(grid);
