@@ -49,7 +49,34 @@ const TROPHIES = ['bronze', 'silver', 'gold'];
 
 function fillInProgress(ip) {
   if (!isObj(ip) || !isStr(ip.sessionId) || !(ip.sessionType === 'A' || ip.sessionType === 'B') || !validDate(ip.startedAt)) return null;
-  return { ...ip, doneIds: strArray(ip.doneIds), skippedIds: strArray(ip.skippedIds), swapDone: ip.swapDone === true };
+  const out = { ...ip, doneIds: strArray(ip.doneIds), skippedIds: strArray(ip.skippedIds), swapDone: ip.swapDone === true };
+  if (!isObj(ip.snapshot)) delete out.snapshot;
+  return out;
+}
+
+/** Campi che una sessione in corso può cambiare (XP, serie fatte, feedback, carichi…): si annullano se la sessione si azzera. */
+const SESSION_FIELDS = ['xp', 'awarded', 'sets', 'tried', 'feedback', 'loads', 'medals', 'variants', 'steps'];
+
+/** Foto dello stato di un profilo prima di iniziare una sessione (serve a poterla azzerare). */
+export function sessionSnapshot(p) {
+  const s = {};
+  for (const k of SESSION_FIELDS) s[k] = structuredClone(p[k]);
+  return s;
+}
+
+/**
+ * Azzera la sessione in corso: chiude inProgress e riporta XP, serie, feedback e carichi a com'erano prima di iniziarla.
+ * Sessioni già completate, serie settimanale, mese e tema restano. Senza foto (sessione di una versione vecchia) si chiude e basta.
+ */
+export function discardSession(p) {
+  if (!p.inProgress) return p;
+  const snap = p.inProgress.snapshot;
+  const out = { ...p, inProgress: null };
+  if (isObj(snap)) {
+    const clean = fillProfile({ ...defaultProfile(), ...snap });
+    for (const k of SESSION_FIELDS) if (k in snap) out[k] = clean[k];
+  }
+  return out;
 }
 
 /**

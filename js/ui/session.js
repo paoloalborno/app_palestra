@@ -5,6 +5,8 @@ import { EXERCISES } from '../data/exercises.js';
 import { estimateMinutes } from '../data/schema.js';
 import { awardSession, evaluateMedals, levelForXp } from '../gamification.js';
 import { mount as mountCelebration } from './celebration.js';
+import { discardSession, sessionSnapshot } from '../storage.js';
+import { ask } from './dialog.js';
 
 export const BLOCK_ORDER = ['warmup', 'first', 'second', 'cooldown'];
 export const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
@@ -45,6 +47,16 @@ export function needsSwap(session, ip) {
 }
 
 // ---------------------------------------------------------------- utilità condivise con exercise.js e feedback.js
+
+/** Azzera la sessione in corso (con conferma): XP e serie fatti dentro tornano com'erano. Vero se l'ha fatto. */
+export async function restartSession(ctx, name) {
+  const ip = ctx.store.getState().profiles[name].inProgress;
+  if (!ip) return false;
+  const ok = await ask({ title: 'Ricominciare da zero?', text: 'La sessione ' + ip.sessionType + ' in corso viene azzerata: gli esercizi fatti finora non contano e perdi gli XP presi in questa sessione. I progressi delle sessioni già finite restano.', ok: 'Azzera sessione', danger: true });
+  if (!ok) return false;
+  ctx.store.updateProfile(name, discardSession);
+  return true;
+}
 
 export const otherProfile = name => (name === 'TOPINO' ? 'ROSPOLA' : 'TOPINO');
 
@@ -153,12 +165,13 @@ function listScreen(root, ctx, name, session) {
   const ip = prof.inProgress && prof.inProgress.sessionType === session.id ? prof.inProgress : null;
   const other = prof.inProgress && !ip ? prof.inProgress : null;
   const open = id => ctx.nav('#/p/' + name + '/e/' + id + '?from=' + session.id);
-  const start = () => {
-    if (other && !confirm('C\'è già la sessione ' + other.sessionType + ' a metà. Vuoi lasciarla e iniziare la ' + session.id + '?')) return;
+  const start = async () => {
+    if (other && !(await ask({ title: 'C\'è già la sessione ' + other.sessionType + ' a metà', text: 'Se inizi la ' + session.id + ' quella a metà viene azzerata.', ok: 'Inizia la ' + session.id }))) return;
     ctx.cues.unlock(); ctx.cues.wake();
+    if (other) ctx.store.updateProfile(name, discardSession);
     if (!ip) {
       const startedAt = new Date().toISOString();
-      ctx.store.updateProfile(name, p => ({ ...p, inProgress: { sessionId: 'se-' + startedAt, sessionType: session.id, startedAt, doneIds: [], skippedIds: [], swapDone: false } }));
+      ctx.store.updateProfile(name, p => ({ ...p, inProgress: { sessionId: 'se-' + startedAt, sessionType: session.id, startedAt, doneIds: [], skippedIds: [], swapDone: false, snapshot: sessionSnapshot(p) } }));
     }
     continueSession(ctx, name, session.id, false);
   };
@@ -182,6 +195,7 @@ function listScreen(root, ctx, name, session) {
     h('p', { class: 'sub' }, session.title + ' · ≈ ' + estimateMinutes(session, BY_ID) + ' min'),
     h('p', { class: 'small' }, 'Tocca un esercizio per farlo da solo, oppure avvia la sessione completa.'),
     h('button', { class: 'btn primary start', onclick: start }, ip ? 'Riprendi sessione' : 'Inizia sessione'),
+    ip && h('button', { class: 'btn', id: 'restart', onclick: async () => { if (await restartSession(ctx, name)) mount(root, ctx); } }, 'Ricomincia da zero'),
     ...BLOCK_ORDER.map(block)));
 }
 

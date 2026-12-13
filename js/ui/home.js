@@ -5,6 +5,7 @@ import { estimateMinutes } from '../data/schema.js';
 import { levelForXp, titleForLevel, weekStatus, cycleProgress, unlockedAt } from '../gamification.js';
 import { cycleState, gentleNote } from './cycle.js';
 import { weekStart } from '../time.js';
+import { restartSession } from './session.js';
 
 const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 
@@ -82,8 +83,10 @@ export function mount(root, ctx) {
   const ip = profile.inProgress;
   root.replaceChildren(h('div', { class: 'screen' },
     xpBar(profile, name),
-    ip && h('button', { class: 'card resume', onclick: () => ctx.nav('#/p/' + name + '/s/' + ip.sessionType) },
-      h('strong', {}, 'Riprendi sessione ' + ip.sessionType), h('span', { class: 'small' }, ' · ' + ip.doneIds.length + ' esercizi fatti')),
+    ip && h('div', { class: 'card resume' },
+      h('button', { class: 'resume-main', onclick: () => ctx.nav('#/p/' + name + '/s/' + ip.sessionType) },
+        h('strong', {}, 'Riprendi sessione ' + ip.sessionType), h('span', { class: 'small' }, ' · ' + ip.doneIds.length + ' esercizi fatti')),
+      h('button', { class: 'resume-restart', id: 'restart', onclick: async () => { if (await restartSession(ctx, name)) mount(root, ctx); } }, 'Ricomincia da zero')),
     h('h2', { class: 'section' }, 'Le tue sessioni'),
     ...plan.sessions.map(s => sessionCard(plan, s, next, name, ctx)),
     weekCard(profile, now),

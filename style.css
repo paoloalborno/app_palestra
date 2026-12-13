@@ -47,8 +47,11 @@ h2 { font-size: 1.15rem; }
 .session-title { font-weight: 700; font-size: 1.1rem; }
 .couple { color: var(--text); }
 .tag { position: absolute; top: -.6rem; right: .8rem; background: var(--accent); color: #111827; font-size: .75rem; font-weight: 800; padding: .15rem .6rem; border-radius: 999px; }
-.card.resume { flex-direction: row; align-items: center; gap: .5rem; background: var(--accent); color: #111827; border-color: var(--accent); cursor: pointer; }
+.card.resume { background: var(--accent); color: #111827; border-color: var(--accent); gap: .2rem; }
 .card.resume .small { color: #111827; }
+.resume-main { background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 2.6rem; padding: 0; }
+.resume-restart { background: none; border: 0; color: inherit; font: inherit; font-size: .9rem; text-decoration: underline; text-align: left; cursor: pointer; min-height: 2.4rem; padding: 0; opacity: .85; }
+.btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
 
 .row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .dot { padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
