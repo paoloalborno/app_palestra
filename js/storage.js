@@ -13,7 +13,7 @@ const PROFILES = ['TOPINO', 'ROSPOLA'];
  * @typedef {{planId:string, xp:number, awarded:string[], sessions:SessionLog[], sets:SetLog[],
  *   medals:Record<string,{tier:string|null, at:string}>,
  *   weekly:{streak:number, shields:number, lastCountedWeek:string|null},
- *   cycles:Cycle[], variants:Record<string,number>, loads:Record<string,number>,
+ *   cycles:Cycle[], variants:Record<string,number>, loads:Record<string,number>, steps:Record<string,{reps:number, tempo:0|1|2}>,
  *   feedback:Record<string,('easy'|'ok'|'hard')[]>, tried:string[], inProgress:InProgress|null}} Profile
  * @typedef {{version:1, settings:{lastProfile:string|null, sound:boolean, disclaimerSeen:boolean},
  *   profiles:{TOPINO:Profile, ROSPOLA:Profile}}} State
@@ -24,7 +24,7 @@ export function defaultProfile(planId = 'ciclo-1') {
   return {
     planId, xp: 0, awarded: [], sessions: [], sets: [], medals: {},
     weekly: { streak: 0, shields: 0, lastCountedWeek: null },
-    cycles: [], variants: {}, loads: {}, feedback: {}, tried: [], inProgress: null,
+    cycles: [], variants: {}, loads: {}, steps: {}, feedback: {}, tried: [], inProgress: null,
   };
 }
 

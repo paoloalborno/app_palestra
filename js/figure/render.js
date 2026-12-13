@@ -81,6 +81,27 @@ function fitViewBox(spec, view) {
   return [(cx - w / 2).toFixed(1), top.toFixed(1), w.toFixed(1), h.toFixed(1)];
 }
 
+const HOLD = 350, MOVE = 1100;
+
+/**
+ * Posizione dell'animazione ping-pong (0 = prima posa, n-1 = ultima) dopo elapsedMs:
+ * pausa a ogni estremo, poi movimento. Un tempo negativo vale 0 (il primo frame di
+ * requestAnimationFrame può avere un orario precedente a quello di avvio).
+ */
+export function animationU(elapsedMs, n) {
+  if (n < 2) return 0;
+  const seq = [];
+  for (let i = 0; i < n; i++) seq.push(i);
+  for (let i = n - 2; i >= 1; i--) seq.push(i);
+  const slot = HOLD + MOVE;
+  const t = Math.max(0, elapsedMs) % (seq.length * slot);
+  const step = Math.floor(t / slot);
+  const within = t - step * slot;
+  const from = seq[step], to = seq[(step + 1) % seq.length];
+  const k = within < HOLD ? 0 : (within - HOLD) / MOVE;
+  return from + (to - from) * k;
+}
+
 export function createFigure(container, spec, opts = {}) {
   const accent = opts.accent || '#f59e0b';
   const view = spec.view || 'side';
@@ -202,20 +223,9 @@ export function createFigure(container, spec, opts = {}) {
     updBody(main, j); updHl(j); updBells(j);
   }
 
-  // animazione ping-pong: pausa a ogni estremo, poi movimento
-  const HOLD = 350, MOVE = 1100;
-  const seq = [];
-  for (let i = 0; i < n; i++) seq.push(i);
-  for (let i = n - 2; i >= 1; i--) seq.push(i);
   let raf = 0, t0 = 0;
   const frame = now => {
-    const cycle = seq.length * (HOLD + MOVE);
-    const t = (now - t0) % cycle;
-    const step = Math.floor(t / (HOLD + MOVE));
-    const within = t - step * (HOLD + MOVE);
-    const from = seq[step], to = seq[(step + 1) % seq.length];
-    const k = within < HOLD ? 0 : (within - HOLD) / MOVE;
-    draw(from + (to - from) * k);
+    draw(animationU(now - t0, n));
     raf = requestAnimationFrame(frame);
   };
 

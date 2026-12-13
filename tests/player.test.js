@@ -104,6 +104,25 @@ test('step.tempo = 1 usa la discesa lenta [4,1,1]', () => {
   c.t = 60000;
   assert.ok(types(pl.tick()).includes('setEnd'));
 });
+test('step.reps cambia il numero di ripetizioni guidate (8 invece di 10)', () => {
+  const c = clock(); const pl = createPlayer(PRESS, reps({ reps: [8, 12] }), { now: c.now, guided: true, step: { reps: 8, tempo: 0, variant: 0, kg: 3 } });
+  pl.start(); c.t = 40000;
+  const evs = pl.tick();
+  assert.equal(evs.filter(e => e.type === 'rep').length, 8);
+  assert.ok(types(evs).includes('setEnd'));
+});
+test('addRest allunga il recupero in corso di 15 s', () => {
+  const c = clock(); const pl = createPlayer(PLANK, timed(), { now: c.now, guided: true });
+  pl.start(); c.t = 31000; pl.tick();                     // recupero da 20 s iniziato a 30 s
+  pl.addRest(15000);
+  c.t = 52000; assert.deepEqual(pl.tick(), []);           // senza +15 sarebbe già finito a 50 s
+  c.t = 65000; assert.deepEqual(types(pl.tick()), ['restEnd']);
+});
+test('addRest fuori dal recupero non fa nulla', () => {
+  const c = clock(); const pl = createPlayer(PLANK, timed(), { now: c.now, guided: true });
+  pl.start(); pl.addRest(15000);
+  assert.equal(pl.state().remainingMs, 30000);
+});
 test('prima di start() lo stato è ready e tick non emette nulla', () => {
   const c = clock(); const pl = createPlayer(PLANK, timed(), { now: c.now, guided: true });
   assert.equal(pl.state().phase, 'ready');

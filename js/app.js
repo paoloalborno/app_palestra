@@ -6,6 +6,8 @@ import { h } from './ui/dom.js';
 import * as pick from './ui/profile-pick.js';
 import * as home from './ui/home.js';
 import * as disclaimer from './ui/disclaimer.js';
+import * as session from './ui/session.js';
+import * as exercise from './ui/exercise.js';
 
 const ACCENT = { TOPINO: '#f59e0b', ROSPOLA: '#ec4899' };
 const cues = createCues();
@@ -23,11 +25,15 @@ function soon(titolo) {
 }
 const SCREENS = {
   pick, home,
-  session: soon('Sessione'), exercise: soon('Esercizio'), medals: soon('Medaglie'),
+  session, exercise, medals: soon('Medaglie'),
   tools: soon('Strumenti'), settings: soon('Impostazioni'), figure: soon('Figure'),
 };
 
+let cleanup = null;
+
 function render(route) {
+  if (cleanup) { cleanup(); cleanup = null; }
+  if (route.name !== 'exercise' && route.name !== 'session') cues.release();
   const profile = route.params.profile;
   document.body.style.setProperty('--accent', ACCENT[profile] || '#f59e0b');
   document.body.dataset.profile = profile || '';
@@ -36,7 +42,7 @@ function render(route) {
   }
   const ctx = { route, store, nav: navigate, cues };
   window.scrollTo(0, 0);
-  (SCREENS[route.name] || pick).mount(app, ctx);
+  cleanup = (SCREENS[route.name] || pick).mount(app, ctx) || null;
   if (!store.getState().settings.disclaimerSeen) disclaimer.mount(overlay, ctx);
 }
 

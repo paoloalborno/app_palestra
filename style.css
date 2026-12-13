@@ -57,3 +57,37 @@ h2 { font-size: 1.15rem; }
 #overlay[hidden] { display: none; }
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .75); display: grid; place-items: center; padding: 1.5rem; z-index: 10; }
 .modal { max-width: 24rem; width: 100%; text-align: center; gap: .8rem; }
+
+.link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; padding: .5rem 0; min-height: 3rem; text-align: left; cursor: pointer; }
+.topbar { display: flex; justify-content: space-between; align-items: center; }
+.block h2 { color: var(--accent); }
+.ex-row { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: .5rem; min-height: 3rem; padding: .5rem 0; background: none; border: 0; border-top: 1px solid var(--line); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ex-row:first-of-type { border-top: 0; }
+.ex-row .check { color: var(--accent); font-weight: 900; text-align: center; }
+.ex-row.done .ex-name { color: var(--muted); text-decoration: line-through; }
+.ex-row.skipped .ex-name { color: var(--muted); }
+.btn.start { min-height: 3.6rem; font-size: 1.2rem; }
+
+.exercise .fig { background: var(--card); border-radius: 1rem; padding: .3rem; }
+.fig svg { width: 100%; height: auto; display: block; max-height: 36vh; }
+.big-count { font-size: 5.5rem; font-weight: 900; text-align: center; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; margin-top: .4rem; }
+.caption { text-align: center; font-size: 1.5rem; font-weight: 700; min-height: 2rem; }
+.exercise .small { text-align: center; }
+.exercise .sub { margin-top: -.5rem; }
+.controls { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+.controls .btn { flex: 1 1 8rem; }
+.btn.xl { min-height: 4rem; font-size: 1.4rem; }
+.small-btn { font-size: .9rem; min-height: 2.5rem; font-weight: 500; }
+.small-btn[hidden] { display: none; }
+.info h2 { margin: .8rem 0 .3rem; }
+.info ol, .info ul { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .4rem; }
+.info .card { margin-top: .8rem; }
+
+.btn.fb { min-height: 4rem; font-size: 1.3rem; }
+.btn.fb.easy { border-color: #34d399; }
+.btn.fb.ok { border-color: #60a5fa; }
+.btn.fb.hard { border-color: #f87171; }
+.kg-box .center-row { justify-content: center; align-items: center; gap: 1.2rem; }
+.kg-box .btn { min-width: 3.5rem; font-size: 1.5rem; }
+.kg { font-size: 1.8rem; min-width: 5rem; text-align: center; }
+.suggestion { border-color: var(--accent); }

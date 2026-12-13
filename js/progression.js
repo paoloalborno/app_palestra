@@ -45,3 +45,26 @@ export function suggestion(history, ex, p, cur) {
   }
   return { kind: 'stay', to: null };
 }
+
+/** Livello attuale di un esercizio: ripetizioni/tempo/variante/kg salvati nel profilo, altrimenti la partenza della scheda. */
+export function stepFor(profile, ex, p) {
+  const id = ex.id;
+  const saved = (profile.steps || {})[id];
+  const bells = ex.tags.includes('dumbbell') || ex.tags.includes('dumbbell-optional');
+  const kg = (profile.loads || {})[id] ?? p.startKg ?? null;
+  return {
+    reps: ex.mode === 'reps' ? (saved ? saved.reps : p.reps[0]) : 0,
+    tempo: saved ? saved.tempo : 0,
+    variant: (profile.variants || {})[id] ?? 0,
+    kg: bells ? kg : null,
+  };
+}
+
+/** Salva un livello nel profilo (copia, non modifica l'originale). */
+export function applyStep(profile, id, step) {
+  const out = { ...profile, steps: { ...profile.steps }, variants: { ...profile.variants }, loads: { ...profile.loads } };
+  out.steps[id] = { reps: step.reps, tempo: step.tempo };
+  out.variants[id] = step.variant;
+  if (step.kg != null) out.loads[id] = step.kg;
+  return out;
+}

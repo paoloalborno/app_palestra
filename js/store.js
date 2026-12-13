@@ -8,6 +8,11 @@ export function getState() {
   return state;
 }
 
+/** Come update, ma su un solo profilo: fn(profilo) → profilo nuovo. */
+export function updateProfile(name, fn) {
+  update(s => ({ ...s, profiles: { ...s.profiles, [name]: fn(s.profiles[name]) } }));
+}
+
 /** fn riceve lo stato e restituisce quello nuovo (anche lo stesso oggetto modificato). */
 export function update(fn) {
   state = fn(getState());

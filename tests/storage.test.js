@@ -103,3 +103,13 @@ test('export poi import: round-trip identico', () => {
   assert.equal(r.ok, true);
   assert.deepEqual(r.state, s);
 });
+
+test('i profili salvati prima dell\'aggiunta di "steps" vengono completati senza perdere nulla', () => {
+  const old = defaultState();
+  delete old.profiles.TOPINO.steps;
+  old.profiles.TOPINO.xp = 77;
+  const s = migrate(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(s.profiles.TOPINO.steps, {});
+  assert.equal(s.profiles.TOPINO.xp, 77);
+  assert.deepEqual(defaultProfile().steps, {});
+});

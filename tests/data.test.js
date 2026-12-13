@@ -238,3 +238,10 @@ test('schede: ponte-glutei ha manubri per ROSPOLA e non per TOPINO', () => {
   assert.equal(kg('TOPINO', 'B', 'first'), null);
   assert.ok(kg('ROSPOLA', 'A', 'second') > 0);
 });
+
+test('schede: ogni esercizio compare una sola volta per sessione (il progresso della sessione si basa sull\'id)', () => {
+  for (const [name, plan] of Object.entries(PLANS)) for (const s of plan.sessions) {
+    const ids = Object.values(s.blocks).flat().map(p => p.exerciseId);
+    assert.equal(new Set(ids).size, ids.length, name + ' ' + s.id + ' ha esercizi ripetuti');
+  }
+});

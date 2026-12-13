@@ -16,7 +16,7 @@ export function createPlayer(ex, p, o) {
   const guided = timedMode || o.guided;
   const tempo = (o.step && TEMPOS[o.step.tempo]) || ex.tempo;
   const repMs = tempo.reduce((a, b) => a + b, 0) * 1000;
-  const targetReps = timedMode ? 0 : p.reps[1];
+  const targetReps = timedMode ? 0 : (o.step && o.step.reps > 0 ? o.step.reps : p.reps[1]);
   const sides = ex.perSide ? ['L', 'R'] : [null];
   const restMs = p.restSec * 1000;
 
@@ -78,6 +78,8 @@ export function createPlayer(ex, p, o) {
     pause() { if (!S.paused && (S.phase !== 'ready' && S.phase !== 'done')) { S.paused = true; S.pausedAt = now(); } },
     resume() { if (S.paused) { S.phaseStart += now() - S.pausedAt; S.paused = false; } },
     skip() { if (S.phase === 'work' || S.phase === 'rest' || S.phase === 'switchSide') S.force = true; },
+    /** Allunga il recupero in corso (il pulsante "+15 s"). */
+    addRest(ms) { if (S.phase === 'rest') S.duration += ms; },
     markSetDone() { if (S.phase === 'work') S.force = true; },
     tick() {
       if (S.paused || S.phase === 'ready' || S.phase === 'done') return [];

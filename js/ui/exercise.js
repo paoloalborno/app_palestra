@@ -1,0 +1,159 @@
+// Schermata esercizio: figura, timer, serie, recuperi. Il timer legge sempre l'orologio (vedi player.js).
+import { h } from './dom.js';
+import { createFigure } from '../figure/render.js';
+import { createPlayer } from '../player.js';
+import { cueForEvent } from '../cues.js';
+import { stepFor } from '../progression.js';
+import { mountFeedback } from './feedback.js';
+import { BY_ID, findPrescription, prescriptionText, sessionItems, continueSession } from './session.js';
+import { PLANS } from '../data/plans.js';
+
+const PHASE_TEXT = { down: 'Scendi piano', hold: 'Fermo', up: 'Spingi' };
+const SIDE_TEXT = { L: 'Lato sinistro', R: 'Lato destro' };
+const secs = ms => Math.max(0, Math.ceil(ms / 1000));
+
+export function mount(root, ctx) {
+  const name = ctx.route.params.profile;
+  const ex = BY_ID[ctx.route.params.exerciseId];
+  if (!ex) { ctx.nav('#/p/' + name, { replace: true }); return; }
+  const fromId = ctx.route.query.from || null;
+  const profile = ctx.store.getState().profiles[name];
+  const inSession = ctx.route.query.run === '1' && !!profile.inProgress && profile.inProgress.sessionType === fromId;
+  const sessionId = inSession ? profile.inProgress.sessionId : 'solo:' + new Date().toISOString();
+  const p = findPrescription(name, ex.id, fromId);
+  const step = stepFor(profile, ex, p);
+  const spec = ex.variants.length ? (ex.variants[Math.min(step.variant, ex.variants.length - 1)] || {}).figure || ex.figure : ex.figure;
+  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#f59e0b';
+
+  let guided = true;            // predefinito: guidato (solo per esercizi a ripetizioni)
+  let player = null, paused = false, setsDone = 0, finished = false, timer = null;
+
+  // ---- elementi
+  const figBox = h('div', { class: 'fig' });
+  const fig = createFigure(figBox, spec, { accent });
+  const big = h('div', { class: 'big-count', 'aria-live': 'polite' });
+  const caption = h('div', { class: 'caption' });
+  const sub = h('div', { class: 'small' });
+  const mainBtn = h('button', { class: 'btn primary xl' });
+  const sideBtn = h('button', { class: 'btn' });
+  const plusBtn = h('button', { class: 'btn' }, '+15 s');
+  const modeBtn = h('button', { class: 'btn small-btn' });
+  const controls = h('div', { class: 'controls' });
+
+  const items = fromId && inSession ? sessionItems(PLANS[name].sessions.find(s => s.id === fromId)) : null;
+  const idx = items ? items.findIndex(x => x.p.exerciseId === ex.id) + 1 : 0;
+  const topBar = h('div', { class: 'topbar' },
+    h('button', { class: 'link', onclick: () => history.back() }, '← Indietro'),
+    items && h('span', { class: 'small' }, 'Esercizio ' + idx + '/' + items.length),
+    items && h('button', { class: 'link', onclick: () => {
+      ctx.store.updateProfile(name, pr => ({ ...pr, inProgress: { ...pr.inProgress, skippedIds: [...pr.inProgress.skippedIds, ex.id] } }));
+      continueSession(ctx, name, fromId);
+    } }, 'Salta'));
+
+  const info = h('div', { class: 'info' },
+    h('h2', {}, 'Come si fa'),
+    h('ol', { class: 'cues' }, ...ex.cues.map(c => h('li', {}, c))),
+    h('h2', {}, 'Errori comuni'),
+    h('ul', {}, ...ex.mistakes.map(m => h('li', {}, m))),
+    (ex.easier || ex.harder) && h('div', { class: 'card' },
+      ex.easier && h('div', {}, h('strong', {}, 'Più facile: '), ex.easier),
+      ex.harder && h('div', {}, h('strong', {}, 'Più difficile: '), ex.harder)));
+
+  root.replaceChildren(h('div', { class: 'screen exercise' },
+    topBar, figBox,
+    h('h1', {}, ex.name),
+    h('div', { class: 'sub' }, prescriptionText(ex, p) + ' · recupero ' + p.restSec + ' s' + (step.kg != null ? ' · ' + step.kg + ' kg per mano' : '')),
+    ex.variants.length > 0 && h('div', { class: 'small' }, 'Livello: ' + (ex.variants[step.variant] || ex.variants[0]).name),
+    big, caption, sub, controls, modeBtn, info));
+
+  // ---- logica
+  const newPlayer = () => { player = createPlayer(ex, p, { now: () => Date.now(), guided: ex.mode === 'time' || guided, step }); };
+  newPlayer();
+
+  const handle = () => {
+    if (!player || finished) return;
+    const evs = player.tick();
+    const hasDone = evs.some(e => e.type === 'done');
+    for (const e of evs) {
+      if (e.type === 'setEnd') setsDone += 1;
+      const cue = cueForEvent(e);
+      if (cue && !(cue === 'setEnd' && hasDone)) ctx.cues.play(cue);
+    }
+    if (hasDone) { finish(); return; }
+    refresh();
+  };
+
+  const refresh = () => {
+    const s = player.state();
+    const guidedNow = ex.mode === 'time' || guided;
+    controls.replaceChildren();
+    modeBtn.hidden = ex.mode === 'time' || s.phase !== 'ready';
+    modeBtn.textContent = guided ? 'Modo: guidato (tocca per manuale)' : 'Modo: manuale (tocca per guidato)';
+    if (s.phase === 'ready') {
+      big.textContent = p.sets + ' serie';
+      caption.textContent = 'Leggi come si fa, poi premi Avvia.';
+      sub.textContent = '';
+      mainBtn.textContent = 'Avvia';
+      controls.append(mainBtn);
+    } else if (s.phase === 'work') {
+      const side = s.side ? SIDE_TEXT[s.side] + ' · ' : '';
+      if (ex.mode === 'time') big.textContent = secs(s.remainingMs);
+      else if (guidedNow) big.textContent = s.rep + '/' + (step.reps || p.reps[1]);
+      else big.textContent = 'Serie ' + s.set;
+      caption.textContent = paused ? 'In pausa' : ex.mode === 'reps' && guidedNow ? PHASE_TEXT[s.repPhase] || '' : ex.mode === 'reps' ? 'Fai ' + step.reps + ' ripetizioni, poi tocca «Serie fatta»' : 'Tieni';
+      sub.textContent = side + 'Serie ' + s.set + ' di ' + s.sets;
+      mainBtn.textContent = paused ? 'Riprendi' : 'Pausa';
+      sideBtn.textContent = 'Serie fatta';
+      controls.append(mainBtn, sideBtn);
+    } else if (s.phase === 'rest') {
+      big.textContent = secs(s.remainingMs);
+      caption.textContent = paused ? 'In pausa' : 'Recupero';
+      sub.textContent = 'Poi serie ' + (s.set + 1) + ' di ' + s.sets;
+      mainBtn.textContent = paused ? 'Riprendi' : 'Pausa';
+      sideBtn.textContent = 'Salta recupero';
+      controls.append(mainBtn, plusBtn, sideBtn);
+    } else if (s.phase === 'switchSide') {
+      big.textContent = secs(s.remainingMs);
+      caption.textContent = 'Cambia lato';
+      sub.textContent = '';
+      mainBtn.textContent = 'Pausa';
+      sideBtn.textContent = 'Subito';
+      controls.append(sideBtn);
+    }
+  };
+
+  mainBtn.addEventListener('click', () => {
+    const s = player.state();
+    if (s.phase === 'ready') {
+      ctx.cues.unlock(); ctx.cues.wake();
+      modeBtn.hidden = true;
+      player.start(); fig.play();
+      timer = setInterval(handle, 100);
+      handle();
+    } else if (paused) { player.resume(); paused = false; fig.play(); refresh(); }
+    else { player.pause(); paused = true; fig.stop(); refresh(); }
+  });
+  sideBtn.addEventListener('click', () => {
+    const s = player.state();
+    if (s.phase === 'work') player.markSetDone(); else player.skip();
+    handle();
+  });
+  plusBtn.addEventListener('click', () => { player.addRest(15000); refresh(); });
+  modeBtn.addEventListener('click', () => { guided = !guided; newPlayer(); refresh(); });
+
+  const onVisible = () => { if (document.visibilityState === 'visible') handle(); };
+  document.addEventListener('visibilitychange', onVisible);
+
+  const finish = () => {
+    finished = true; clearInterval(timer); fig.stop();
+    const next = () => { if (inSession) continueSession(ctx, name, fromId); else ctx.nav(fromId ? '#/p/' + name + '/s/' + fromId : '#/p/' + name, { replace: true }); };
+    mountFeedback(root, ctx, {
+      name, ex, p, step, setsDone, sessionId,
+      onAwarded: () => { if (inSession) ctx.store.updateProfile(name, pr => (pr.inProgress.doneIds.includes(ex.id) ? pr : { ...pr, inProgress: { ...pr.inProgress, doneIds: [...pr.inProgress.doneIds, ex.id] } })); },
+      onNext: next,
+    });
+  };
+
+  refresh();
+  return () => { clearInterval(timer); fig.destroy(); document.removeEventListener('visibilitychange', onVisible); };
+}
