@@ -12,7 +12,7 @@ PWA (Progressive Web App) installabile su Android. Per ora è solo una schermata
 - `style.css` – stili
 - `manifest.json` – nome, icone, colori, display standalone
 - `sw.js` – service worker (cache). Se aggiungi file da usare offline, aggiungili a `ASSETS` e incrementa `CACHE`
-- `icons/` – icone 192 e 512 px
+- `icons/` – icone `icon-*` (any, sfondo arrotondato) e `maskable-*` (a tutto sfondo, contenuto nella safe zone) da 192 e 512 px
 
 ## Convenzioni
 - Lingua UI e commenti: italiano.
