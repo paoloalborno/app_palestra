@@ -155,3 +155,86 @@ test('catalogo 2: perSide e mode', () => {
   for (const id of ['rematore-un-braccio', 'affondo-indietro', 'affondo-bulgaro', 'donkey-kick', 'fire-hydrant']) assert.equal(get(id).perSide, true, id);
   for (const id of ['marcia-veloce', 'mountain-climber', 'squat-raggiungimento']) assert.equal(get(id).mode, 'time', id);
 });
+
+// ---- Task 7: le due schede del ciclo 1 (una sola coppia di manubri) ----
+const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+const ids = (plan, letter, block) => PLANS[plan].sessions.find(s => s.id === letter).blocks[block].map(p => p.exerciseId);
+const sess = (plan, letter) => PLANS[plan].sessions.find(s => s.id === letter);
+const EXPECTED = {
+  TOPINO: {
+    A: { dumbbellPart: 'first',
+      warmup: ['gatto-cammello', 'cerchi-spalle', 'libro-aperto', 'angeli-pavimento'],
+      first: ['floor-press', 'alzate-laterali', 'shoulder-press-seduto', 'tricipiti-sopra-testa'],
+      second: ['piegamenti', 'dip-sedia', 'chin-tuck', 'plank', 'dead-bug'],
+      cooldown: ['stretch-petto', 'stretch-collo', 'posizione-bambino'] },
+    B: { dumbbellPart: 'second',
+      warmup: ['gatto-cammello', 'cerchi-spalle', 'libro-aperto', 'angeli-pavimento'],
+      first: ['ponte-glutei', 'squat-corpo-libero', 'crunch-lento', 'plank-laterale', 'alzate-gambe'],
+      second: ['rematore-un-braccio', 'ytw-prono', 'alzate-posteriori', 'curl-bicipiti', 'curl-martello'],
+      cooldown: ['stretch-quadricipiti', 'stretch-glutei', 'stretch-schiena'] },
+  },
+  ROSPOLA: {
+    A: { dumbbellPart: 'second',
+      warmup: ['marcia-sul-posto', 'cerchi-anca', 'attivazione-glutei'],
+      first: ['donkey-kick', 'fire-hydrant', 'marcia-veloce', 'mountain-climber', 'squat-raggiungimento', 'plank', 'bicycle-crunch', 'alzate-gambe'],
+      second: ['squat-goblet', 'ponte-glutei', 'affondo-indietro', 'stacco-rumeno'],
+      cooldown: ['stretch-quadricipiti', 'stretch-glutei', 'posizione-bambino'] },
+    B: { dumbbellPart: 'first',
+      warmup: ['marcia-sul-posto', 'cerchi-spalle', 'cerchi-anca'],
+      first: ['squat-sumo', 'rematore-due-manubri', 'shoulder-press-seduto', 'curl-bicipiti', 'kickback-tricipiti'],
+      second: ['piegamenti', 'affondo-bulgaro', 'marcia-veloce', 'mountain-climber', 'squat-raggiungimento', 'dead-bug', 'plank-laterale', 'russian-twist'],
+      cooldown: ['stretch-petto', 'stretch-schiena', 'posizione-bambino'] },
+  },
+};
+test('schede: validatePlan senza errori', () => {
+  assert.deepEqual(Object.keys(PLANS).sort(), ['ROSPOLA', 'TOPINO']);
+  for (const plan of Object.values(PLANS)) { assert.equal(plan.id, 'ciclo-1'); assert.deepEqual(validatePlan(plan, BY_ID), [], plan.profile); }
+});
+test('schede: gli esercizi di ogni blocco coincidono con la spec', () => {
+  for (const [profile, letters] of Object.entries(EXPECTED)) for (const [letter, exp] of Object.entries(letters)) {
+    assert.equal(sess(profile, letter).dumbbellPart, exp.dumbbellPart, profile + letter);
+    for (const b of ['warmup', 'first', 'second', 'cooldown']) assert.deepEqual(ids(profile, letter, b), exp[b], profile + letter + ' ' + b);
+  }
+});
+test('schede: durata di ogni sessione 55–65 minuti, blocchi nei limiti', () => {
+  for (const profile of ['TOPINO', 'ROSPOLA']) for (const letter of ['A', 'B']) {
+    const s = sess(profile, letter);
+    const m = estimateMinutes(s, BY_ID);
+    assert.ok(m >= 55 && m <= 65, profile + letter + ' totale ' + m);
+    const pm = b => partMinutes(s.blocks[b], BY_ID);
+    assert.ok(pm('warmup') >= 6 && pm('warmup') <= 10, profile + letter + ' warmup ' + pm('warmup'));
+    for (const b of ['first', 'second']) assert.ok(pm(b) >= 17 && pm(b) <= 27, profile + letter + ' ' + b + ' ' + pm(b));
+    assert.ok(pm('cooldown') >= 3 && pm('cooldown') <= 7, profile + letter + ' cooldown ' + pm('cooldown'));
+  }
+});
+test('schede: parti corrispondenti dei due profili durano uguale (±4 minuti)', () => {
+  for (const letter of ['A', 'B']) for (const b of ['first', 'second']) {
+    const a = partMinutes(sess('TOPINO', letter).blocks[b], BY_ID), c = partMinutes(sess('ROSPOLA', letter).blocks[b], BY_ID);
+    assert.ok(Math.abs(a - c) <= 4, letter + ' ' + b + ': ' + a + ' vs ' + c);
+  }
+});
+test('schede: una sola coppia di manubri, mai usata da due persone insieme', () => {
+  const usesBells = (plan, letter, b) => sess(plan, letter).blocks[b].some(p => p.startKg != null);
+  for (const letter of ['A', 'B']) for (const b of ['first', 'second']) {
+    const n = ['TOPINO', 'ROSPOLA'].filter(pf => usesBells(pf, letter, b)).length;
+    assert.equal(n, 1, letter + ' ' + b + ': ' + n + ' profili con manubri');
+  }
+  for (const pf of ['TOPINO', 'ROSPOLA']) for (const letter of ['A', 'B']) {
+    const s = sess(pf, letter), none = s.dumbbellPart === 'first' ? 'second' : 'first';
+    assert.ok(s.blocks[s.dumbbellPart].some(p => p.startKg != null), pf + letter + ' parte con manubri senza manubri');
+    assert.ok(!s.blocks[none].some(p => p.startKg != null), pf + letter);
+    for (const b of ['warmup', 'cooldown']) assert.ok(!s.blocks[b].some(p => p.startKg != null), pf + letter + ' ' + b);
+  }
+});
+test('schede: carichi di partenza bassi e nessun salto', () => {
+  for (const plan of Object.values(PLANS)) for (const s of plan.sessions) for (const b of ['warmup', 'first', 'second', 'cooldown']) for (const p of s.blocks[b]) {
+    assert.ok(!BY_ID[p.exerciseId].tags.includes('jump'));
+    if (p.startKg != null) assert.ok(p.startKg <= 5, p.exerciseId);
+    if (p.exerciseId === 'ytw-prono') assert.ok(p.startKg <= 2);
+  }
+});
+test('schede: ponte-glutei ha manubri per ROSPOLA e non per TOPINO', () => {
+  const kg = (pf, l, b) => sess(pf, l).blocks[b].find(p => p.exerciseId === 'ponte-glutei').startKg;
+  assert.equal(kg('TOPINO', 'B', 'first'), null);
+  assert.ok(kg('ROSPOLA', 'A', 'second') > 0);
+});
