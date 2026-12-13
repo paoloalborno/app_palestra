@@ -18,6 +18,6 @@ export function mount(root, ctx) {
       h('h1', {}, 'Chi si allena?'),
       h('p', { class: 'sub' }, 'Ognuno ha i suoi dati, su questo telefono.')),
     ...Object.keys(NAMES).map(n => h('button', { class: 'profile-btn', 'data-profile': n, onclick: () => choose(n) },
-      mascot(n, { mood: 'happy', size: 118 }),
+      mascot(n, { size: 64 }),
       h('span', {}, h('span', { class: 'profile-name' }, NAMES[n]), h('span', { class: 'profile-blurb' }, BLURB[n]))))));
 }

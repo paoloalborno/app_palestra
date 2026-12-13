@@ -56,7 +56,7 @@ export function mountFeedback(root, ctx, o) {
           h('button', { class: 'btn', onclick: () => sugBox.replaceChildren(h('div', { class: 'small' }, 'Va bene, resti così.')) }, 'Ignora')));
     }
     root.replaceChildren(h('div', { class: 'screen center' },
-      h('div', { class: 'party' }, mascot(o.name, { mood: 'cheer', size: 120, cls: 'jump' })),
+      h('div', { class: 'party' }, mascot(o.name, { size: 72, cls: 'jump' })),
       h('h1', {}, 'Esercizio completato!'),
       h('p', { class: 'xp-gain' }, '+' + gained + ' XP'),
       ...names.map(n => h('p', { class: 'big' }, icon('medal', { size: 28 }), ' ' + n)),
@@ -65,7 +65,7 @@ export function mountFeedback(root, ctx, o) {
   };
 
   root.replaceChildren(h('div', { class: 'screen center' },
-    h('div', { class: 'party' }, mascot(o.name, { mood: 'happy', size: 96 })),
+    h('div', { class: 'party' }, mascot(o.name, { size: 64 })),
     h('h1', {}, 'Com\'è andata?'),
     bells && h('div', { class: 'card kg-box' },
       h('div', { class: 'small' }, 'Quanti kg per mano hai usato?'),

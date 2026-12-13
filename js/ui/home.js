@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { icon } from './icons.js';
-import { mascot, burstPoints } from './mascot.js';
+import { ring } from './ring.js';
+import { mascot } from './mascot.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
 import { estimateMinutes } from '../data/schema.js';
@@ -22,20 +23,11 @@ function greeting(now) {
   return hr < 6 ? 'Buonanotte' : hr < 13 ? 'Buongiorno' : hr < 18 ? 'Buon pomeriggio' : 'Buonasera';
 }
 
-/** Stella a 12 punte con il numero del livello. */
-export function badge(n) {
-  const b = h('div', { class: 'level-badge' });
-  b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + burstPoints(12, 48, 40) + '" fill="#fff" stroke="#15152e" stroke-width="5" stroke-linejoin="round"/></svg>';
-  b.append(h('span', {}, String(n)));
-  return b;
-}
-
-const cap = n => n[0] + n.slice(1).toLowerCase();
-/** Frase della mascotte: dipende da cosa c'è da fare adesso. */
-function coachLine(profile, name, next, ip, now) {
-  if (ip) return 'Sessione ' + ip.sessionType + ' a metà: riprendiamo?';
-  if (weekStatus(profile, weekStart(now)).complete) return 'Settimana perfetta! Adesso un po\' di riposo te lo meriti.';
-  return 'Ciao ' + cap(name) + '! Oggi tocca alla sessione ' + next + '.';
+/** Una riga che dice cosa c'è da fare adesso. */
+function coachLine(profile, next, ip, now) {
+  if (ip) return 'Sessione ' + ip.sessionType + ' a metà. Riprendi da dove eri.';
+  if (weekStatus(profile, weekStart(now)).complete) return 'Settimana completata. Adesso recupera.';
+  return 'Oggi tocca alla sessione ' + next + '.';
 }
 
 function levelCard(profile) {
@@ -44,16 +36,13 @@ function levelCard(profile) {
   const framed = open.some(u => u.kind === 'frame' && u.id === 'oro');
   const extra = open.some(u => u.kind === 'title' && u.id === 'costante');
   const name = document.body.dataset.profile;
-  const fill = h('div', { class: 'xpbar-fill', style: 'width:0%' });
-  const pct = Math.max(4, Math.round((lv.into / lv.needed) * 100));
-  requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + '%'; }));
   return h('section', { class: 'level' + (framed ? ' frame-oro' : ''), 'aria-label': 'Livello ' + lv.level },
-    badge(lv.level),
+    ring({ value: lv.into, max: lv.needed, size: 92, stroke: 5 },
+      h('span', { class: 'ring-lv' }, 'Livello'), h('span', { class: 'ring-num' }, String(lv.level))),
     h('div', { class: 'level-body' },
       h('div', { class: 'level-title' }, titleForLevel(name, lv.level)),
       extra && h('div', { class: 'small-title' }, 'Il costante'),
-      h('div', { class: 'xpbar', role: 'progressbar', 'aria-valuenow': lv.into, 'aria-valuemax': lv.needed }, fill),
-      h('small', {}, lv.into + ' / ' + lv.needed + ' XP · livello ' + (lv.level + 1) + ' a ' + (lv.needed - lv.into) + ' XP')));
+      h('small', {}, h('b', {}, lv.into), ' / ' + lv.needed + ' XP · livello ' + (lv.level + 1) + ' tra ' + (lv.needed - lv.into) + ' XP')));
 }
 
 function weekCard(profile, now) {
@@ -61,12 +50,12 @@ function weekCard(profile, now) {
   const st = weekStatus(profile, ws);
   const w = profile.weekly;
   const pill = (ok, id) => h('div', { class: 'wk-pill' + (ok ? ' on' : '') },
-    h('span', { class: 'wk-dot' }, ok ? icon('check', { size: 16, stroke: 3.2 }) : id), 'Sessione ' + id);
+    h('span', { class: 'wk-dot' }, ok ? icon('check', { size: 14, stroke: 3 }) : id), 'Sessione ' + id);
   return h('section', { class: 'panel' },
     h('div', { class: 'ph' }, h('h2', {}, 'Questa settimana'),
-      h('div', { class: 'streak', title: 'Settimane perfette di fila' }, icon('flame', { size: 22 }), w.streak)),
+      h('div', { class: 'streak', title: 'Settimane perfette di fila' }, icon('flame', { size: 20 }), w.streak)),
     h('div', { class: 'wk' }, pill(st.A, 'A'), pill(st.B, 'B')),
-    w.shields ? h('div', { class: 'small' }, icon('shield', { size: 16 }), ' Scudo pronto: copre una settimana di pausa') : null);
+    w.shields ? h('div', { class: 'small' }, icon('shield', { size: 15 }), ' Scudo pronto: copre una settimana di pausa') : null);
 }
 
 function cycleCard(profile, ctx, now) {
@@ -94,14 +83,14 @@ function sessionTile(s, next, name, ctx) {
   const mins = estimateMinutes(s, BY_ID);
   const isNext = s.id === next;
   return h('button', { class: 'tile' + (isNext ? ' next' : ''), 'data-session': s.id, onclick: () => ctx.nav('#/p/' + name + '/s/' + s.id) },
-    isNext && h('span', { class: 'tag' }, 'Prossima'),
     h('span', { class: 'tile-letter', 'aria-hidden': 'true' }, s.id),
     h('span', { class: 'tile-main' },
+      isNext && h('span', { class: 'tag' }, 'Prossima'),
       h('span', { class: 'tile-title' }, s.title),
       h('span', { class: 'tile-meta' },
-        h('span', {}, icon('clock', { size: 16, stroke: 2.4 }), '≈ ' + mins + ' min'),
-        h('span', {}, icon('dumbbell', { size: 16, stroke: 2.4 }), 'Manubri nella ' + (s.dumbbellPart === 'first' ? '1ª' : '2ª') + ' parte'))),
-    h('span', { class: 'tile-go' }, icon('next', { size: 20, stroke: 3 })),
+        h('span', {}, icon('clock', { size: 15, stroke: 1.8 }), '≈ ' + mins + ' min'),
+        h('span', {}, icon('dumbbell', { size: 15, stroke: 1.8 }), 'Manubri nella ' + (s.dumbbellPart === 'first' ? '1ª' : '2ª') + ' parte'))),
+    h('span', { class: 'tile-go' }, icon('next', { size: 20, stroke: 2 })),
     isNext && h('span', { class: 'tile-couple' }, 'In coppia: fate la stessa sessione insieme'));
 }
 
@@ -116,10 +105,8 @@ export function mount(root, ctx) {
   root.replaceChildren(h('div', { class: 'screen' },
     h('header', { class: 'home-top' },
       h('div', {}, h('div', { class: 'small' }, greeting(now)), h('h1', {}, name)),
-      h('button', { class: 'chip-btn', onclick: () => ctx.nav('#/?change=1') }, icon('swap', { size: 18, stroke: 2.6 }), 'Cambia')),
-    h('section', { class: 'coach' },
-      mascot(name, { mood: ip ? 'effort' : 'happy', size: 112 }),
-      h('div', { class: 'bubble' }, h('div', { class: 'display' }, coachLine(profile, name, next, ip, now)))),
+      h('button', { class: 'emblem-btn', 'aria-label': 'Cambia profilo', onclick: () => ctx.nav('#/?change=1') }, mascot(name, { size: 34 }))),
+    h('p', { class: 'lede' }, coachLine(profile, next, ip, now)),
     levelCard(profile),
     ip && h('div', { class: 'resume' },
       h('button', { class: 'resume-main', onclick: () => ctx.nav('#/p/' + name + '/s/' + ip.sessionType) },

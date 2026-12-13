@@ -134,7 +134,7 @@ function finishSession(ctx, name, sid) {
 
 function partialScreen(root, ctx, r) {
   root.replaceChildren(h('div', { class: 'screen center' },
-    h('div', { class: 'party' }, mascot(r.name, { mood: 'sleep', size: 120 })),
+    h('div', { class: 'party' }, mascot(r.name, { size: 72 })),
     h('h1', {}, 'Sessione chiusa'),
     h('p', { class: 'big' }, r.done + ' esercizi su ' + r.total),
     h('p', { class: 'sub' }, 'Questa volta non conta come sessione completata, ma gli XP degli esercizi che hai fatto restano tuoi. Quando vuoi, ricominciamo.'),

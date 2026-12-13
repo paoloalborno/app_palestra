@@ -16,7 +16,7 @@ export function mount(root, ctx, r) {
   const minutes = Math.max(1, Math.round(r.durationSec / 60));
   const stop = launchConfetti();
   root.replaceChildren(h('div', { class: 'screen celebration' },
-    h('div', { class: 'party' }, mascot(r.name, { mood: 'cheer', size: 150, cls: 'jump' })),
+    h('div', { class: 'party' }, mascot(r.name, { size: 84, cls: 'jump' })),
     h('h1', {}, 'Sessione completata!'),
     h('div', { class: 'xp-gain' }, '+' + r.gained + ' XP'),
     h('div', { class: 'card' },

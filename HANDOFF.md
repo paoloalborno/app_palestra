@@ -72,7 +72,7 @@ Questo file e l'accesso alla cartella del progetto (`C:\Users\onlym\Desktop\SVIL
 Pubblicato su `origin/main`, un passo per volta:
 1. **Ricomincia da zero** (v9): `discardSession` in `storage.js`; all'avvio di una sessione si salva una "foto" (`inProgress.snapshot`) dei campi che la sessione può cambiare (xp, awarded, sets, tried, feedback, loads, medals, variants, steps). Conferme con `ui/dialog.js`.
 2. **Dati al sicuro negli aggiornamenti** (v10): `protectOnUpdate` + `palestra.preupdate` (ripristinabile da Impostazioni) + `storage.persist()`. I dati stanno in `localStorage` dell'app installata, non nei cookie.
-3. **Grafica "adesivo"** (v12): font in `fonts/`, mascotte, icone SVG, barra in basso, home con mascotte che parla, tessere delle sessioni.
+3. **Grafica "palestra premium"** (v19–20, dopo "troppo cartoonoso"): nero profondo, linee sottili, un accento per profilo (ottone/rosa), Barlow Condensed + Inter in `fonts/`, emblemi a linea di topo e rospo, anello di livello, medaglie a disco, barra in basso. Prima c'era lo stile "adesivo" con mascotte fumettose (v12–18), scartato.
 4. **Esercizio** (v13–14): barra del tempo totale che scende a 0 (`createPlayer().progress()`), riquadro del timer colorato per fase, controlli non ricostruiti a ogni tick, feedback e celebrazione con mascotte, medaglie come distintivi SVG.
 5. **Animazioni di navigazione** (v15): View Transitions con `navDirection`, ripiego CSS, `prefers-reduced-motion`.
 6. **Icona dell'app** (v16): TOPINO e ROSPOLA insieme, 4 PNG rigenerati con Chrome headless.

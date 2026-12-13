@@ -2,10 +2,9 @@
 import { h } from './dom.js';
 import { MEDALS, UNLOCKS, levelForXp } from '../gamification.js';
 import { icon } from './icons.js';
-import { burstPoints } from './mascot.js';
 
 export const TIER_LABEL = { bronze: 'Bronzo', silver: 'Argento', gold: 'Oro' };
-const TIER_COLOR = { bronze: '#e0955a', silver: '#c9cfe0', gold: '#ffc83d' };
+const TIER_COLOR = { bronze: '#c0804f', silver: '#c3c9d6', gold: '#e0b04e' };
 /** Pallino colorato del tipo di trofeo (bronzo / argento / oro). */
 export const tierDot = tier => h('span', { class: 'tier-dot', style: 'background:' + (TIER_COLOR[tier] || 'var(--p)') });
 const ICON = { 'first-session': 'rocket', sessions: 'dumbbell', 'perfect-week': 'star', streak: 'flame', 'cycle-complete': 'trophy', 'variant-up': 'chart', 'new-max-load': 'dumbbell', explorer: 'compass' };
@@ -13,10 +12,11 @@ const KIND = { theme: 'Tema', title: 'Titolo', frame: 'Cornice' };
 
 /** Distintivo a stella con l'icona della medaglia dentro (colore del trofeo se c'è). */
 export function medalIcon(id, tier, locked = false, size = 64) {
-  const fill = locked ? 'var(--paper)' : TIER_COLOR[tier] || 'var(--p)';
+  const col = locked ? 'rgba(255,255,255,.2)' : TIER_COLOR[tier] || 'var(--accent)';
   const b = h('span', { class: 'medal-badge' + (locked ? ' off' : ''), style: 'width:' + size + 'px;height:' + size + 'px' });
-  b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + burstPoints(10, 48, 41) + '" fill="' + fill + '" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"' + (locked ? ' stroke-dasharray="7 6"' : '') + '/></svg>';
-  b.append(icon(locked ? 'lock' : ICON[id] || 'star', { size: Math.round(size * .42), stroke: 2.6 }));
+  b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="' + col + '" stroke-width="3"' + (locked ? ' stroke-dasharray="3 6"' : '') + '/>'
+    + (locked ? '' : '<circle cx="50" cy="50" r="38" fill="none" stroke="' + col + '" stroke-width="1" opacity=".55"/>') + '</svg>';
+  b.append(icon(locked ? 'lock' : ICON[id] || 'star', { size: Math.round(size * .42), stroke: 1.8 }));
   return b;
 }
 
