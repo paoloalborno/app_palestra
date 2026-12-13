@@ -33,10 +33,62 @@ export function bestCue(events) {
   return best;
 }
 
+const DEFAULT_VOLUME = 0.8;
+const LEVEL = 0.2;                              // livello di una voce, prima del volume generale
+const BELL_PARTIALS = [[1, 1], [2.76, 0.5], [5.4, 0.25]];   // rapporti e guadagni dei parziali della campana
+
+/** Un oscillatore con il suo inviluppo (attacco breve, decadimento esponenziale), collegato a dest. Restituisce la fine. */
+function tone(ctx, dest, { freq, start, dur, peak, attack = 0.01, drop = 0 }) {
+  const osc = ctx.createOscillator(), env = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  if (drop) { osc.frequency.setValueAtTime(freq, start); osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * drop), start + 0.04); }
+  env.gain.setValueAtTime(0.0001, start);
+  env.gain.linearRampToValueAtTime(peak, start + attack);
+  env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(env); env.connect(dest);
+  osc.start(start); osc.stop(start + dur + 0.02);
+  return start + dur;
+}
+
+/** Breve rumore filtrato (il "clic" del legno). */
+function click(ctx, dest, { freq, start, peak }) {
+  const len = Math.ceil(ctx.sampleRate * 0.03), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), env = ctx.createGain();
+  src.buffer = buf; band.type = 'bandpass'; band.frequency.value = freq; band.Q.value = 1.5;
+  env.gain.setValueAtTime(peak, start);
+  env.gain.exponentialRampToValueAtTime(0.0001, start + 0.025);
+  src.connect(band); band.connect(env); env.connect(dest);
+  src.start(start); src.stop(start + 0.03);
+}
+
+/**
+ * Programma le voci sull'orologio audio a partire da startTime e restituisce il tempo di fine.
+ * Serve sia a play() sia allo strumento di prova (tools/audio-check.mjs, con un contesto offline).
+ */
+export function scheduleVoices(ctx, destination, voices, startTime) {
+  let end = startTime;
+  for (const v of voices) {
+    const start = startTime + v.at, g = (v.gain ?? 1) * LEVEL;
+    if (v.kind === 'bell') {
+      BELL_PARTIALS.forEach(([ratio, pg], i) => {
+        end = Math.max(end, tone(ctx, destination, { freq: v.freq * ratio, start, dur: v.dur / (1 + 0.5 * i), peak: g * pg, attack: 0.004 }));
+      });
+    } else if (v.kind === 'wood') {
+      end = Math.max(end, tone(ctx, destination, { freq: v.freq, start, dur: v.dur, peak: g, attack: 0.002, drop: 0.5 }));
+      click(ctx, destination, { freq: v.freq * 2, start, peak: g * 0.7 });
+    } else {
+      end = Math.max(end, tone(ctx, destination, { freq: v.freq, start, dur: v.dur, peak: g, attack: 0.01 }));
+    }
+  }
+  return end;
+}
+
 export function createCues(env = {}) {
   const Ctx = env.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;
   const nav = env.navigator || globalThis.navigator || {};
-  let ctx = null, muted = false, lock = null, wantLock = false;
+  let ctx = null, master = null, volume = DEFAULT_VOLUME, muted = false, lock = null, wantLock = false;
 
   const requestLock = async () => {
     if (!nav.wakeLock || !wantLock || lock) return;
@@ -52,27 +104,28 @@ export function createCues(env = {}) {
   return {
     async unlock() {
       if (!Ctx) return;
-      if (!ctx) ctx = new Ctx();
+      if (!ctx) {
+        ctx = new Ctx();
+        // voci → volume → compressore → uscita (il compressore evita saturazioni quando più suoni si sovrappongono)
+        master = ctx.createGain();
+        master.gain.value = volume;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
+        master.connect(comp); comp.connect(ctx.destination);
+      }
       if (ctx.state === 'suspended') await ctx.resume();
     },
     play(name) {
       const vib = VIBRATION[name];
       if (vib && nav.vibrate) { try { nav.vibrate(vib); } catch { /* non supportata */ } }
-      if (muted || !ctx || !SOUNDS[name]) return;
-      const t0 = ctx.currentTime;
-      for (const { freq, dur, at } of SOUNDS[name]) {
-        const t = t0 + at;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.35, t + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + dur + 0.02);
-      }
+      if (muted || volume === 0 || !ctx || !master || !SOUNDS[name]) return;
+      scheduleVoices(ctx, master, SOUNDS[name], ctx.currentTime);
     },
+    setVolume(v) {
+      volume = typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : DEFAULT_VOLUME;
+      if (master) master.gain.value = volume;
+    },
+    getVolume() { return volume; },
     setMuted(m) { muted = !!m; },
     async wake() { wantLock = true; await requestLock(); },
     async release() {

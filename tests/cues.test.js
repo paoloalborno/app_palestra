@@ -3,10 +3,24 @@ import assert from 'node:assert/strict';
 import { cueForEvent, createCues, bestCue } from '../js/cues.js';
 
 class FakeAudioContext {
-  constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = {}; this.oscillators = 0; this.resumed = 0; FakeAudioContext.last = this; }
+  constructor() {
+    this.state = 'suspended'; this.currentTime = 0; this.destination = {}; this.sampleRate = 44100;
+    this.oscillators = 0; this.bufferSources = 0; this.resumed = 0; this.gains = [];
+    FakeAudioContext.last = this;
+  }
   resume() { this.resumed++; this.state = 'running'; return Promise.resolve(); }
-  createOscillator() { this.oscillators++; return { frequency: { value: 0 }, type: '', connect() {}, start() {}, stop() {} }; }
-  createGain() { return { gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+  createOscillator() {
+    this.oscillators++;
+    return { frequency: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} }, type: '', connect() {}, start() {}, stop() {} };
+  }
+  createGain() {
+    const g = { gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} };
+    this.gains.push(g); return g;
+  }
+  createDynamicsCompressor() { const p = () => ({ value: 0 }); return { threshold: p(), knee: p(), ratio: p(), attack: p(), release: p(), connect() {} }; }
+  createBiquadFilter() { return { type: '', frequency: { value: 0 }, Q: { value: 0 }, connect() {} }; }
+  createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; }
+  createBufferSource() { this.bufferSources++; return { buffer: null, connect() {}, start() {}, stop() {} }; }
 }
 const env = (nav = {}) => ({ AudioContext: FakeAudioContext, navigator: nav });
 
@@ -85,4 +99,45 @@ test('bestCue: priorità fanfare > fine serie > fine recupero > via > ultimi 3 s
   assert.equal(bestCue([{ type: 'last3' }, { type: 'rep' }]), 'count3');
   assert.equal(bestCue([{ type: 'repPhase', phase: 'down' }, { type: 'rep' }]), 'tick');
   assert.equal(bestCue([{ type: 'repPhase', phase: 'down' }, { type: 'repPhase', phase: 'up' }]), 'down');
+});
+
+test('la campana (fine serie) usa più parziali: almeno 3 oscillatori', async () => {
+  const c = createCues(env());
+  await c.unlock(); c.play('setEnd');
+  assert.ok(FakeAudioContext.last.oscillators >= 3);
+});
+test('il suono "legno" (tick) aggiunge un breve rumore filtrato', async () => {
+  const c = createCues(env());
+  await c.unlock(); c.play('tick');
+  assert.ok(FakeAudioContext.last.bufferSources >= 1);
+});
+test('setVolume: limita a 0–1 e ricade su 0.8 se non è un numero valido', () => {
+  const c = createCues(env());
+  assert.equal(c.getVolume(), 0.8);
+  c.setVolume(0.5); assert.equal(c.getVolume(), 0.5);
+  c.setVolume(-1); assert.equal(c.getVolume(), 0);
+  c.setVolume(5); assert.equal(c.getVolume(), 1);
+  c.setVolume(NaN); assert.equal(c.getVolume(), 0.8);
+  c.setVolume('abc'); assert.equal(c.getVolume(), 0.8);
+});
+test('il volume arriva al guadagno generale, prima e dopo unlock', async () => {
+  const c = createCues(env());
+  c.setVolume(0.3);
+  await c.unlock();
+  const master = FakeAudioContext.last.gains[0];
+  assert.equal(master.gain.value, 0.3);
+  c.setVolume(0.6); assert.equal(master.gain.value, 0.6);
+});
+test('volume 0: nessun oscillatore, ma la vibrazione parte', async () => {
+  const calls = [];
+  const c = createCues(env({ vibrate: p => calls.push(p) }));
+  await c.unlock(); c.setVolume(0); c.play('go');
+  assert.equal(FakeAudioContext.last.oscillators, 0);
+  assert.equal(calls.length, 1);
+});
+test('un nome di suono sconosciuto non lancia errori né suona', async () => {
+  const c = createCues(env());
+  await c.unlock();
+  assert.doesNotThrow(() => c.play('non-esiste'));
+  assert.equal(FakeAudioContext.last.oscillators, 0);
 });
