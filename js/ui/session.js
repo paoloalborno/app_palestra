@@ -3,7 +3,8 @@ import { h } from './dom.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
 import { estimateMinutes } from '../data/schema.js';
-import { awardSession, evaluateMedals, MEDALS, levelForXp } from '../gamification.js';
+import { awardSession, evaluateMedals, levelForXp } from '../gamification.js';
+import { mount as mountCelebration } from './celebration.js';
 
 export const BLOCK_ORDER = ['warmup', 'first', 'second', 'cooldown'];
 export const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
@@ -115,17 +116,6 @@ function swapScreen(root, ctx, name, session, ip) {
     } }, 'Pronto')));
 }
 
-function doneScreen(root, ctx, r) {
-  const names = r.medals.map(m => (MEDALS.find(x => x.id === m.id) || {}).name).filter(Boolean);
-  root.replaceChildren(h('div', { class: 'screen center' },
-    h('h1', {}, '🎉 Sessione completata!'),
-    h('p', { class: 'big' }, '+' + r.gained + ' XP'),
-    r.levelAfter > r.levelBefore && h('p', { class: 'big' }, 'Livello ' + r.levelAfter + '!'),
-    names.length > 0 && h('div', { class: 'card' }, h('div', { class: 'small' }, 'Nuove medaglie'), ...names.map(n => h('div', { class: 'session-title' }, '🏅 ' + n))),
-    h('p', { class: 'sub' }, (m => m + (m === 1 ? ' minuto' : ' minuti') + ' di allenamento')(Math.max(1, Math.round(r.durationSec / 60)))),
-    h('button', { class: 'btn primary', onclick: () => ctx.nav('#/p/' + r.name, { replace: true }) }, 'Torna alla home')));
-}
-
 function listScreen(root, ctx, name, session) {
   const prof = ctx.store.getState().profiles[name];
   const ip = prof.inProgress && prof.inProgress.sessionType === session.id ? prof.inProgress : null;
@@ -169,7 +159,7 @@ export function mount(root, ctx) {
   const session = PLANS[name].sessions.find(s => s.id === sid);
   const prof = ctx.store.getState().profiles[name];
   const ip = prof.inProgress && prof.inProgress.sessionType === sid ? prof.inProgress : null;
-  if (ctx.route.query.done && lastResult && lastResult.name === name) return doneScreen(root, ctx, lastResult);
+  if (ctx.route.query.done && lastResult && lastResult.name === name) return mountCelebration(root, ctx, lastResult);
   if (ctx.route.query.swap && ip && needsSwap(session, ip)) return swapScreen(root, ctx, name, session, ip);
   listScreen(root, ctx, name, session);
 }

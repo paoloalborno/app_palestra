@@ -8,6 +8,8 @@ import * as home from './ui/home.js';
 import * as disclaimer from './ui/disclaimer.js';
 import * as session from './ui/session.js';
 import * as exercise from './ui/exercise.js';
+import * as medals from './ui/medals.js';
+import * as cycle from './ui/cycle.js';
 
 const ACCENT = { TOPINO: '#f59e0b', ROSPOLA: '#ec4899' };
 const cues = createCues();
@@ -25,7 +27,7 @@ function soon(titolo) {
 }
 const SCREENS = {
   pick, home,
-  session, exercise, medals: soon('Medaglie'),
+  session, exercise, medals, cycle,
   tools: soon('Strumenti'), settings: soon('Impostazioni'), figure: soon('Figure'),
 };
 
@@ -37,6 +39,8 @@ function render(route) {
   const profile = route.params.profile;
   document.body.style.setProperty('--accent', ACCENT[profile] || '#f59e0b');
   document.body.dataset.profile = profile || '';
+  const prof = profile ? store.getState().profiles[profile] : null;
+  document.body.dataset.theme = (prof && prof.theme) || '';
   if (profile && store.getState().settings.lastProfile !== profile) {
     store.update(s => ({ ...s, settings: { ...s.settings, lastProfile: profile } }));
   }

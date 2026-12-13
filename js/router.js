@@ -17,7 +17,7 @@ export function parseRoute(hash) {
     const profile = seg[1];
     const rest = seg.slice(2);
     if (rest.length === 0) return { name: 'home', params: { profile }, query };
-    if (rest.length === 1 && (rest[0] === 'medals' || rest[0] === 'tools')) return { name: rest[0], params: { profile }, query };
+    if (rest.length === 1 && (rest[0] === 'medals' || rest[0] === 'tools' || rest[0] === 'cycle')) return { name: rest[0], params: { profile }, query };
     if (rest.length === 2 && rest[0] === 's' && (rest[1] === 'A' || rest[1] === 'B')) return { name: 'session', params: { profile, sessionId: rest[1] }, query };
     if (rest.length === 2 && rest[0] === 'e') return { name: 'exercise', params: { profile, exerciseId: rest[1] }, query };
     return pick();

@@ -91,3 +91,33 @@ h2 { font-size: 1.15rem; }
 .kg-box .btn { min-width: 3.5rem; font-size: 1.5rem; }
 .kg { font-size: 1.8rem; min-width: 5rem; text-align: center; }
 .suggestion { border-color: var(--accent); }
+
+.card.clickable { cursor: pointer; }
+.note { background: rgba(255,255,255,.06); border-radius: .7rem; padding: .6rem .8rem; }
+.field { display: flex; flex-direction: column; gap: .3rem; }
+.field input { min-height: 3rem; border-radius: .7rem; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; padding: 0 .8rem; }
+.field input:focus { outline: 2px solid var(--accent); }
+.summary { text-align: left; white-space: pre-wrap; font: .8rem/1.4 ui-monospace, monospace; background: var(--bg); padding: .7rem; border-radius: .6rem; max-height: 14rem; overflow: auto; user-select: text; }
+.trophy { text-align: center; align-items: stretch; }
+.trophy-icon { font-size: 4rem; text-align: center; }
+
+.medal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.medal { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: .8rem; display: flex; flex-direction: column; gap: .25rem; text-align: center; align-items: center; }
+.medal.got { border-color: var(--accent); }
+.medal.locked { opacity: .55; filter: grayscale(1); }
+.medal-icon { font-size: 2.2rem; }
+.tier { font-weight: 700; color: var(--accent); }
+.unlock { flex-direction: row; justify-content: space-between; align-items: center; }
+.unlock.locked { opacity: .55; }
+.medal-new { display: flex; gap: .6rem; align-items: center; }
+
+.celebration { text-align: center; }
+.celebration .card { text-align: left; }
+.party { font-size: 4rem; }
+.xp-gain { font-size: 3rem; font-weight: 900; color: var(--accent); }
+.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; }
+.hero.frame-oro { border-color: #fbbf24; box-shadow: 0 0 0 2px #fbbf24; }
+
+body[data-theme="notte"] { --bg: #0a0f1f; --card: #151c36; --line: #2a3566; }
+body[data-theme="neon"] { --bg: #07070d; --card: #12121c; --line: #3a3a60; }
+body[data-theme="neon"] .card, body[data-theme="neon"] .btn.primary { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }

@@ -1,9 +1,9 @@
 import { h } from './dom.js';
-import { update } from '../store.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
 import { estimateMinutes } from '../data/schema.js';
-import { levelForXp, titleForLevel, weekStatus, cycleProgress, startCycle } from '../gamification.js';
+import { levelForXp, titleForLevel, weekStatus, cycleProgress, unlockedAt } from '../gamification.js';
+import { cycleState, gentleNote } from './cycle.js';
 import { weekStart } from '../time.js';
 
 const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
@@ -16,9 +16,12 @@ export function nextSessionId(profile) {
 
 function xpBar(profile, name) {
   const lv = levelForXp(profile.xp);
-  return h('section', { class: 'card hero' },
+  const open = unlockedAt(lv.level);
+  const framed = open.some(u => u.kind === 'frame' && u.id === 'oro');
+  const extra = open.some(u => u.kind === 'title' && u.id === 'costante') ? ' · Il costante' : '';
+  return h('section', { class: 'card hero' + (framed ? ' frame-oro' : '') },
     h('div', { class: 'hello' }, 'Ciao ' + name + ' · Lv ' + lv.level),
-    h('div', { class: 'title' }, titleForLevel(name, lv.level)),
+    h('div', { class: 'title' }, titleForLevel(name, lv.level) + extra),
     h('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': lv.into, 'aria-valuemax': lv.needed },
       h('div', { class: 'bar-fill', style: 'width:' + Math.round((lv.into / lv.needed) * 100) + '%' })),
     h('div', { class: 'small' }, lv.into + ' / ' + lv.needed + ' XP al prossimo livello'));
@@ -37,22 +40,24 @@ function weekCard(profile, now) {
 }
 
 function cycleCard(profile, ctx, now) {
-  const c = profile.cycles.find(x => !x.closedAt);
+  const name = ctx.route.params.profile;
+  const c = profile.cycles.find(x => !x.closedAt) || null;
+  const go = () => ctx.nav('#/p/' + name + '/cycle');
   if (!c) {
     return h('section', { class: 'card' },
       h('h2', {}, 'Il mese'),
       h('p', {}, '4 settimane, 8 sessioni: un traguardo da raggiungere.'),
-      h('button', { class: 'btn', onclick: () => {
-        update(s => ({ ...s, profiles: { ...s.profiles, [ctx.route.params.profile]: startCycle(profile, { startWeek: weekStart(now) }) } }));
-        ctx.nav(location.hash);
-        dispatchEvent(new HashChangeEvent('hashchange'));
-      } }, 'Inizia il mese'));
+      h('button', { class: 'btn', onclick: go }, 'Inizia il mese'));
   }
   const { done, goal } = cycleProgress(profile, c);
-  return h('section', { class: 'card' },
+  const canClose = cycleState(c, now) === 'ended' || done >= goal;
+  const note = gentleNote(profile, c, now);
+  return h('section', { class: 'card clickable', onclick: go },
     h('h2', {}, 'Il mese'),
     h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: 'width:' + Math.min(100, Math.round((done / goal) * 100)) + '%' })),
-    h('div', { class: 'small' }, done + '/' + goal + ' sessioni' + (c.personalGoal ? ' · ' + c.personalGoal : '')));
+    h('div', { class: 'small' }, done + '/' + goal + ' sessioni' + (c.personalGoal ? ' · ' + c.personalGoal : '')),
+    note && h('div', { class: 'note' }, note),
+    canClose && h('button', { class: 'btn primary', onclick: e => { e.stopPropagation(); go(); } }, 'Chiudi il mese'));
 }
 
 function sessionCard(plan, s, next, name, ctx) {

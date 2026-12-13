@@ -113,3 +113,9 @@ test('i profili salvati prima dell\'aggiunta di "steps" vengono completati senza
   assert.equal(s.profiles.TOPINO.xp, 77);
   assert.deepEqual(defaultProfile().steps, {});
 });
+
+test('il tema scelto è per profilo, vuoto all\'inizio e completato nei dati vecchi', () => {
+  assert.equal(defaultProfile().theme, null);
+  const old = defaultState(); delete old.profiles.ROSPOLA.theme;
+  assert.equal(migrate(JSON.parse(JSON.stringify(old))).profiles.ROSPOLA.theme, null);
+});
