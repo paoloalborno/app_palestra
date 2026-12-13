@@ -1,46 +1,68 @@
-# Handoff – App Palestra
+# Handoff – App Palestra (stato al 2026-12-13, v1 pubblicata)
 
 ## Obiettivo e contesto
-PWA per Android (HTML/CSS/JS vanilla, nessun build) per due persone che si allenano in casa, ~8 m², due tappetini affiancati, sedie e **una sola coppia di manubri regolabili 2–8 kg per mano**, condivisa. Profili:
-- **TOPINO**: crescere di massa (spalle, braccia, petto, addominali) + postura; cervicale leggermente delicata; principiante a corpo libero, quindi si parte facile.
-- **ROSPOLA**: dimagrire e tonificare (glutei, gambe, braccia, addome); cardio a basso impatto.
-Ognuno usa il proprio telefono: nessun server, dati solo in `localStorage`.
+PWA vanilla (HTML/CSS/JS, nessun build, nessuna dipendenza) per due persone che si allenano in casa: **TOPINO** (massa di spalle/braccia/petto/addominali + postura, cervicale delicata, principiante a corpo libero) e **ROSPOLA** (dimagrire e tonificare glutei/gambe/braccia/addome, cardio a basso impatto). Ognuno usa il proprio telefono Android; nessun server, dati in `localStorage`. Spazio ~8 m², due tappetini, sedie, **una sola coppia di manubri regolabili 2–8 kg per mano, condivisa**.
+L'utente parla italiano: UI, commenti e risposte in italiano.
 
-## Stato attuale (v1, completa)
-- Scelta profilo → home con le 2 sessioni settimanali (A/B, ~60'), "Prossima" in alternanza, livello/XP, serie, mese, accesso a Strumenti, Medaglie, Impostazioni.
-- 46 esercizi con figura animata a scheletro (2–3 pose, frecce, muscoli evidenziati), 3 indicazioni, errori comuni, versione più facile/difficile. Ogni esercizio si lancia da solo oppure dentro la sessione.
-- Esercizio: serie, ripetizioni guidate (discesa/pausa/salita) o manuali, timer a tempo, recupero con +15 s, cambio lato, suoni + vibrazione + schermo acceso, feedback Facile/Giusto/Troppo duro e suggerimento di progressione (ripetizioni → tempo sotto tensione → variante → kg, max 8).
-- Sessione = riscaldamento → parte 1 → **Cambio manubri** (schermata con chi li prende e quanti kg) → parte 2 → defaticamento; si può interrompere e riprendere.
-- Gamification: XP, livelli con titoli per profilo, serie settimanale con scudo, 8 medaglie (alcune bronzo/argento/oro), premi sbloccabili (temi Notte/Neon, titolo, cornice), celebrazione con coriandoli, **mese = 4 settimane (8 sessioni)** con obiettivo personale, premio reale, trofeo e testo "Dati per la nuova scheda" da copiare.
-- Strumenti (cosa serve, facoltativi da comprare e come fare senza, sicurezza), Impostazioni (audio, esporta/importa backup, versione).
-- Offline e installabile; gli aggiornamenti non toccano i dati (testato: `tests/persistence.test.js` e prova con cambio di `CACHE`).
+## Requisiti
+- 2 sessioni a settimana (A e B, ~60'), ogni esercizio lanciabile da solo, con figura animata, serie/ripetizioni o tempo, recuperi, segnali sonori e vibrazione.
+- Gamification curata (XP, livelli, serie, medaglie, trofei, premi) ma mai punitiva.
+- "Mese" = ciclo di **4 settimane (8 sessioni)**, non il mese di calendario; obiettivo personale e premio reale impostabili.
+- Gli aggiornamenti dell'app non devono mai cancellare i dati dell'utente.
+- Funziona offline ed è installabile (GitHub Pages, HTTPS).
 
-## Come si lavora
-- `npm test` (≈180 test). Server locale `node tools/serve.mjs`. Vedi `CLAUDE.md` per struttura e regole.
-- Le schede sono **dati** in `js/data/plans.js`; gli esercizi in `js/data/ex/`. Nuova scheda del mese = nuovo `planId` e nuovi dati; `tests/data.test.js` controlla durate (55–65'), una sola coppia di manubri per parte e bilanciamento ±4' tra i due profili.
-- Dopo ogni modifica pubblicabile: `ASSETS` e `CACHE` in `sw.js`, test verdi, push su `main`.
+## Criteri di accettazione (verificati, tranne dove indicato)
+- Scelta profilo → 2 sessioni visibili; esercizi singoli e sessione completa funzionano; fine serie suona; celebrazione a fine sessione.
+- Sessioni 55–65' (stimate 64'); in ogni parte un solo profilo usa i manubri; parti corrispondenti ±4' (test automatici).
+- Offline OK, installabilità senza errori, dati identici dopo bump di `CACHE` (prova con Chrome DevTools).
+- **NON verificato**: suoni, vibrazione, schermo acceso e installazione sul telefono reale dopo la v1.
 
-## Decisioni importanti
-- Omino a scheletro generato da pose (scelta dell'utente: "semplici, con dettagli per non sbagliare") invece di disegni a mano.
-- Una sola coppia di manubri → sessioni "a metà alternate": TOPINO ha i manubri nella parte 1 della A e nella parte 2 della B, ROSPOLA al contrario.
-- Il timer calcola dall'orologio (non dai tick): resta corretto con lo schermo spento o l'app in background.
-- Gamification senza colpe: la serie ha uno scudo, i messaggi sono gentili, il trofeo del mese non è mai "assente" (almeno bronzo).
-- Profile.steps/theme e route `cycle` aggiunti rispetto al piano iniziale. Y-T-W prono è senza pesi nel mese 1 (i manubri partono da 2 kg).
-- I dati letti da localStorage o da un backup vengono sempre "puliti" (`fillProfile` in `js/storage.js`): un file con tipi sbagliati non può bloccare l'app; una copia precedente si ripristina da Impostazioni.
+## Decisioni architetturali (con il perché)
+- Omino a scheletro generato da pose (scelta utente: "semplici, con dettagli per non sbagliare"), non disegni a mano.
+- Una sola coppia di manubri → sessione = riscaldamento → parte 1 → Cambio manubri (schermata con tocco "Pronto") → parte 2 → defaticamento. TOPINO ha i manubri in A:parte 1 e B:parte 2; ROSPOLA al contrario (scelta mia: nessuno ha sempre i manubri a fine sessione).
+- Timer calcolato dall'orologio, non dai tick: corretto con schermo spento/background.
+- Contenuti (esercizi, schede, strumenti) sono **dati** in `js/data/`; cambiare scheda = cambiare dati e `planId`.
+- Dati letti da `localStorage`/backup sempre "puliti" (`fillProfile` in `js/storage.js`); copie di sicurezza `palestra.prev`, `prev2`, `corrupt`; ripristino da Impostazioni.
+- Router a hash (`#/p/TOPINO/s/A`, `/e/<id>?from=A&run=1`, `/cycle`, `/medals`, `/tools`, `#/settings`).
+- Service worker network-first; `CACHE` ora `palestra-v8`; ogni file di `js/` va in `ASSETS` (test lo verifica).
+- Aggiunte rispetto al piano (provvisorie, ritoccabili): `Profile.steps` e `Profile.theme`, route `cycle`, trofeo mai assente (bronzo <75%), sessione "completa" se fatta almeno metà degli esercizi principali, nuovo mese dal lunedì della settimana corrente, titoli/cornici automatici e solo i temi selezionabili.
+- **Y-T-W prono senza pesi nel mese 1**: la spec diceva 1–2 kg ma i manubri partono da 2 kg.
+- Cardio di ROSPOLA = 3 blocchi a tempo consecutivi, non un vero circuito a giri.
 
-## Rimandato dalla revisione finale (minori, nessuno blocca l'uso)
-- doppio tocco nello stesso punto dei pulsanti dell'esercizio (Avvia→Pausa, ultima "Serie fatta" → "Salta" del feedback): ignorare i tocchi per ~400 ms dopo ogni cambio di stato
-- riaprire un esercizio già fatto dall'elenco della sessione crea un nuovo "solo:" (XP e feedback di nuovo; due "Facile" nella stessa sessione fanno scattare "Sali")
-- se l'orologio del telefono torna indietro, il recupero resta fermo finché non si recupera il salto (spostare phaseStart)
-- medaglia "Più forte di ieri": confronta massimo e minimo dei kg, quindi scendere da 3 a 2 kg la fa vincere (meglio confrontare col primo kg registrato)
-- alcune varianti "più difficile" (dead-bug, russian twist, affondo bulgaro) suggeriscono manubri quando li ha l'altro profilo; crunch con "mani dietro la testa" poco adatto alla cervicale di TOPINO
-- "kg per mano" mostrato anche per esercizi con un solo manubrio (goblet, sumo, tricipiti)
-- in TOPINO A parte 1 i pesi cambiano 3→2→3→2 kg (cambi di disco non contati nella stima di 64 minuti): ordinare per kg
-- la vibrazione ignora l'interruttore "Suoni e vibrazione" (solo il suono viene silenziato)
-- due finestre aperte insieme (scheda + app installata): store.update riscrive lo stato in memoria su localStorage senza rileggerlo (rileggere con load() dentro update, o ascoltare l'evento storage)
-- varie: #/figure mostra ancora "In arrivo"; una sessione a metà non si può ricominciare da capo (solo riprendere); "← Indietro" usa history.back() anche senza cronologia; lo schermo resta acceso sull'elenco dopo un esercizio da solo; il service worker mette in cache anche risposte non riuscite; nel feedback si può scegliere 1 kg (sotto il minimo dei manubri)
+## Alternative scartate
+Disegni SVG a mano o immagini generate per le figure; hosting su Wi-Fi locale (niente installazione senza HTTPS); Vercel/Netlify; Capacitor/app nativa (solo se serviranno Bluetooth/sensori); worktree/branch separati (si lavora su `main` con push autorizzato).
 
-## Da fare / idee
-- La scheda del mese 2: l'utente porta i "Dati per la nuova scheda" copiati dal mese 1.
-- Possibili: passo "+secondi" nella progressione degli esercizi a tempo; scelta tra più titoli; circuito a giri per il cardio di ROSPOLA (ora sono 3 blocchi a tempo consecutivi); nomi leggibili nel riepilogo "Dati per la nuova scheda".
-- Verifica sul telefono reale di suoni, vibrazione e schermo acceso (in prova automatica non si sentono).
+## Stato attuale
+- **Fatto**: 17 task del piano, revisione finale con correzione di 1 Critical + 5 Important, 201 test verdi, tutto su `origin/main` (ultimo commit "Correzioni dalla revisione finale…").
+- **In corso**: niente. Albero git pulito.
+- **Rotto**: niente noto.
+- Minori rimandati (non bloccanti): doppio tocco sui pulsanti dell'esercizio; riaprire un esercizio già fatto ridà XP/feedback; orologio indietro ferma il recupero; medaglia "Più forte di ieri" scatta anche scendendo di kg; alcune varianti "più difficile" suggeriscono manubri quando li ha l'altro, e crunch con mani dietro la testa poco adatto alla cervicale; "kg per mano" su esercizi a un manubrio; cambi disco 3→2→3→2 kg in TOPINO A parte 1 non contati; vibrazione ignora l'interruttore audio; due finestre aperte possono sovrascriversi (store in memoria); `#/figure` mostra ancora "In arrivo", sessione a metà non ricominciabile da capo, "← Indietro" senza cronologia, SW mette in cache anche risposte non riuscite, feedback permette 1 kg.
+
+## Stack, vincoli, convenzioni
+- Node 24, `npm test` (runner integrato). Server locale `node tools/serve.mjs` (8080); screenshot `tools/shot.mjs`; client DevTools `tools/cdp.mjs`.
+- TDD per la logica; schermate verificate in Chrome 412×915. Percorsi relativi. Repo pubblico: solo i soprannomi, mai dati personali o segreti. Cartella `material/` mai committata.
+- Push su `origin main` autorizzato dall'utente a ogni parte importante (mai `--force`); prima: test verdi, `ASSETS`/`CACHE` aggiornati. Commit con trailer `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- Nessun nome/e-mail dell'utente in servizi esterni.
+
+## Artefatti
+- Repo: https://github.com/paoloalborno/app_palestra — app: https://paoloalborno.github.io/app_palestra/ (non `github.com`)
+- `CLAUDE.md` (struttura e regole), `HANDOFF.md` (questo file)
+- Design: `docs/superpowers/specs/2026-12-13-app-palestra-design.md`; piano: `docs/superpowers/plans/2026-12-13-app-palestra-v1.md`
+- Schede: `js/data/plans.js`; esercizi: `js/data/ex/*.js`; strumenti: `js/data/tools.js`; logica: `js/{time,storage,progression,gamification,player,cues}.js`; schermate: `js/ui/`; test: `tests/`
+- Il ledger dei 36 "Ruling" della v1 è stato cancellato (workspace temporaneo): le decisioni principali sono sopra e nei commit.
+
+## Domande aperte
+1. Suoni/vibrazione/schermo acceso funzionano sul telefono reale? (l'utente deve provare)
+2. Le soglie scelte (trofeo, metà esercizi, medaglie) vanno bene all'uso reale?
+3. Y-T-W senza pesi nel mese 1 è accettabile, o si preferisce rimettere i pesi?
+4. Il cardio di ROSPOLA va trasformato in vero circuito a giri?
+5. Si vogliono più titoli/cornici selezionabili e nomi leggibili nel riepilogo "Dati per la nuova scheda" (ora ci sono gli id)?
+
+## Prossimi passi
+1. L'utente verifica sul telefono (lista in fondo alla v1: esercizio singolo, sessione intera con Cambio manubri, celebrazione, medaglie, Strumenti, backup, XP preservati) e riporta problemi.
+2. Correggere quanto emerge; poi i minori rimandati più utili (doppio tocco, vibrazione/interruttore, medaglia kg, varianti con manubri).
+3. A fine mese 1: l'utente copia "Dati per la nuova scheda" e si scrive la scheda del mese 2 (nuovo `planId`, nuovi dati, test durate/manubri).
+4. Idee: passo "+secondi" per esercizi a tempo; circuito cardio; più premi.
+
+## Cosa allegare alla nuova chat
+Questo file e l'accesso alla cartella del progetto (`C:\Users\onlym\Desktop\SVILUPPO\app_palestra`, già con CLAUDE.md, spec e piano); se disponibili, gli eventuali "Dati per la nuova scheda" copiati dall'app e screenshot/note dalla prova sul telefono.
