@@ -101,7 +101,7 @@ Esempio del pannello:
 - Attesi scalati sulle sessioni davvero fatte nel ciclo / 8.
 - Confronto con le misure: a ogni riga una dicitura neutra ("In linea", "Ancora presto per dirlo", "Un po' sotto: contano anche alimentazione e sonno"), mai rosso né rimproveri. "Ancora presto" finché non c'è almeno una misura a inizio ciclo e una dopo 3 settimane. Il peso oscilla anche di ±1 kg al giorno: se ne tiene conto con una tolleranza.
 
-**Intervalli di partenza proposti** (da ritoccare dal realizzatore con fonti prudenti): massa magra +0.2–0.5 kg (TOPINO) e +0.1–0.3 kg (ROSPOLA) in 4 settimane; calorie 8 sessioni circa 1500–2600 kcal totali per una persona di 70 kg; grasso: l'allenamento da solo vale circa 0.2–0.3 kg, il resto dipende dalla dieta; vita ROSPOLA da −0.5 a −2 cm, TOPINO stabile ±1 cm; kg sollevati +5–15% sugli esercizi principali nel mese.
+**Intervalli di partenza proposti** (da ritoccare dal realizzatore con fonti prudenti): massa magra +0.2–0.5 kg (TOPINO) e +0.1–0.3 kg (ROSPOLA) in 4 settimane; calorie: 8 sessioni da 60 minuti, circa 1960–2800 kcal totali per una persona di 70 kg (formula MET × kg × ore); grasso: l'allenamento da solo vale circa 0.2–0.3 kg, il resto dipende dalla dieta; vita ROSPOLA da −0.5 a −2 cm, TOPINO stabile ±1 cm; kg sollevati +5–15% sugli esercizi principali nel mese.
 
 ## Ordine e rilascio
 1. Font → 2. Audio → 3. Dettagli esercizio → 4. Tab Obiettivo → 5. Armonia (per ultima, così copre anche la nuova tab). Dopo ogni parte: test, screenshot, incremento versione (da v23), commit con la firma, push.
