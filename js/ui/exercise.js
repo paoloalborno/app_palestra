@@ -33,6 +33,17 @@ export function mount(root, ctx) {
   // ---- elementi
   const figBox = h('div', { class: 'fig' });
   const fig = createFigure(figBox, spec, { accent });
+  // Anteprima: prima di avviare si può far girare l'animazione per vedere come si fa il movimento
+  let previewing = false;
+  const previewBtn = h('button', { class: 'chip-btn fig-preview', type: 'button' });
+  const paintPreview = () => previewBtn.replaceChildren(icon(previewing ? 'pause' : 'play', { size: 16 }), previewing ? 'Ferma' : 'Anteprima');
+  paintPreview();
+  previewBtn.addEventListener('click', () => {
+    previewing = !previewing;
+    if (previewing) fig.play(); else { fig.stop(); fig.setProgress(0); }
+    paintPreview();
+  });
+  if (fig.canPlay) figBox.append(previewBtn);
   const big = h('div', { class: 'big-count', 'aria-live': 'polite' });
   const caption = h('div', { class: 'caption' });
   const sub = h('div', { class: 'small' });
@@ -155,6 +166,7 @@ export function mount(root, ctx) {
     const s = player.state();
     if (s.phase === 'ready') {
       ctx.cues.unlock(); ctx.cues.wake();
+      previewing = false; fig.stop(); fig.setProgress(0);
       player.start(); fig.play();
       timer = setInterval(handle, 100);
       handle();

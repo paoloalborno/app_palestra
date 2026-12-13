@@ -184,7 +184,9 @@ body.has-tabs #tabbar { display: flex; }
 
 /* ---------- esercizio */
 .exercise { gap: .8rem; }
-.exercise .fig { background: var(--s1); border: 1px solid var(--hair); border-radius: 1.1rem; padding: .3rem; }
+.exercise .fig { position: relative; background: var(--s1); border: 1px solid var(--hair); border-radius: 1.1rem; padding: .3rem; }
+.fig-preview { position: absolute; right: .7rem; bottom: .7rem; background: var(--s2); }
+.exercise:not([data-phase="ready"]) .fig-preview { display: none; }
 .fig svg { width: 100%; height: auto; display: block; max-height: 34vh; }
 .ex-title { font-size: 2.4rem; }
 .timeblock { display: flex; flex-direction: column; gap: .4rem; margin-top: .2rem; }

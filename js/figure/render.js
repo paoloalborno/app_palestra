@@ -231,6 +231,7 @@ export function createFigure(container, spec, opts = {}) {
 
   draw(0);
   return {
+    canPlay: !reduce && n >= 2,
     play() { if (reduce || raf || n < 2) return; t0 = performance.now(); raf = requestAnimationFrame(frame); },
     stop() { if (raf) cancelAnimationFrame(raf); raf = 0; },
     setProgress(t) { draw(Math.min(1, Math.max(0, t)) * (n - 1)); },
