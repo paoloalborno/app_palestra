@@ -90,8 +90,9 @@ export function checkPose(pose, view = 'side') {
  * Costruisce una posa completa. L e R sono uguali salvo gli override.
  * ground: 'feet' (piedi a terra), 'hands' (mani a terra), 'body' (corpo sdraiato: anca e petto a 5 dal suolo)
  * sistema root[1] in automatico.
+ * anchor: {joint:'wrist'|'elbow'|'knee'|'ankle'|'toe', side:'L'|'R', at:[x,y]} sposta la posa (root) perché quel giunto cada sul punto.
  */
-export function makePose({ root = [100, 60], torso = 0, neck = 0, arm = {}, leg = {}, L = {}, R = {}, ground = null, view = 'side' } = {}) {
+export function makePose({ root = [100, 60], torso = 0, neck = 0, arm = {}, leg = {}, L = {}, R = {}, ground = null, anchor = null, view = 'side' } = {}) {
   const base = { shoulder: 0, elbow: 0, hip: 0, knee: 0, ankle: 0, ...arm, ...leg };
   const pose = { root: [root[0], root[1]], torso, neck, L: { ...base, ...L }, R: { ...base, ...R } };
   if (ground) {
@@ -101,6 +102,10 @@ export function makePose({ root = [100, 60], torso = 0, neck = 0, arm = {}, leg 
     else if (ground === 'hands') lowest = Math.max(j.L.wrist[1], j.R.wrist[1]);
     else lowest = Math.max(j.hip[1], j.chest[1]) + 5;
     pose.root[1] += GROUND_Y - lowest;
+  }
+  if (anchor) {
+    const p = forward({ ...pose, root: [0, 0] }, view)[anchor.side || 'R'][anchor.joint];
+    pose.root = [anchor.at[0] - p[0], anchor.at[1] - p[1]];
   }
   return pose;
 }

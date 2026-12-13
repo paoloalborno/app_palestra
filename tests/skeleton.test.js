@@ -75,6 +75,12 @@ test('makePose: L e R sono uguali salvo override', () => {
   assert.equal(p.L.elbow, 0);
 });
 
+test('makePose con anchor porta il giunto scelto sul punto richiesto', () => {
+  const p = makePose({ torso: 55, arm: { shoulder: 55 }, anchor: { joint: 'wrist', side: 'R', at: [150, 81] } });
+  const w = forward(p).R.wrist;
+  assert.ok(Math.abs(w[0] - 150) < 1e-6 && Math.abs(w[1] - 81) < 1e-6);
+});
+
 test('in vista frontale il braccio sinistro e il destro si aprono in versi opposti', () => {
   const p = makePose({ root: [100, 61], arm: { shoulder: 90 } });
   const j = forward(p, 'front');

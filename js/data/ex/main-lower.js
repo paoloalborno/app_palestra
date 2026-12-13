@@ -1,0 +1,118 @@
+import { ex, MAT, stand, lie, quad, FEET_DOWN } from './helpers.js';
+import { makePose } from '../../figure/skeleton.js';
+
+const BELL = { type: 'dumbbell', at: [0, 0], hand: 'both' };
+const squatBottom = (o = {}) => makePose({ root: [100, 70], torso: 30, leg: { hip: 115, knee: 70, ankle: 15 }, ground: 'feet', ...o });
+const plankHigh = (t, o = {}) => makePose({ torso: t, arm: { shoulder: t, elbow: 0 }, leg: { hip: 0, knee: 0, ankle: 30 }, ground: 'hands', ...o });
+const SQUAT_ARROW = [{ from: [140, 36], to: [140, 62] }];
+
+export const MAIN_LOWER = [
+  ex({
+    id: 'squat-goblet', name: 'Squat goblet', group: 'main', mode: 'reps', tags: ['dumbbell'], muscles: ['quads', 'glutes'], tempo: [3, 1, 1],
+    cues: ['Manubrio tenuto con due mani contro il petto, piedi poco più larghi delle spalle.', 'Scendi come per sederti indietro, ginocchia nella direzione delle punte dei piedi.', 'Schiena dritta, spingi sui talloni per risalire.'],
+    mistakes: ['Ginocchia che cedono verso l\'interno.', 'Talloni che si staccano: porta il peso indietro.'],
+    easier: 'Scendi fino a una sedia dietro di te.', harder: 'Pausa di 2 secondi in basso.',
+    figure: { view: 'side', label: 'Squat goblet', highlight: ['quads', 'glutes'], props: [BELL], arrows: SQUAT_ARROW,
+      poses: [stand({ arm: { shoulder: 0, elbow: 150 } }), squatBottom({ arm: { shoulder: 0, elbow: 150 } })] },
+  }),
+  ex({
+    id: 'squat-corpo-libero', name: 'Squat a corpo libero', group: 'main', mode: 'reps', tags: [], muscles: ['quads', 'glutes'], tempo: [3, 1, 1],
+    cues: ['Piedi poco più larghi delle spalle, braccia in avanti per l\'equilibrio.', 'Scendi come per sederti, ginocchia nella direzione delle punte, schiena dritta.', 'Spingi sui talloni per tornare in piedi.'],
+    mistakes: ['Ginocchia che cedono verso l\'interno.', 'Talloni che si staccano: porta il peso indietro.'],
+    easier: 'Scendi fino a una sedia dietro di te.', harder: 'Pausa di 2 secondi in basso.',
+    figure: { view: 'side', label: 'Squat a corpo libero', highlight: ['quads', 'glutes'], props: [], arrows: SQUAT_ARROW,
+      poses: [stand({ arm: { shoulder: 90 } }), squatBottom({ arm: { shoulder: 120 } })] },
+  }),
+  ex({
+    id: 'stacco-rumeno', name: 'Stacco rumeno con manubri', group: 'main', mode: 'reps', tags: ['dumbbell'], muscles: ['hamstrings', 'glutes', 'back'], tempo: [3, 1, 1],
+    cues: ['In piedi, manubri davanti alle cosce, ginocchia appena piegate.', 'Porta il bacino indietro e scendi con i manubri vicino alle gambe, schiena piatta.', 'Quando senti tesi i muscoli dietro le cosce, risali spingendo il bacino in avanti.'],
+    mistakes: ['Curvare la schiena: scendi solo fin dove resta piatta.', 'Piegare troppo le ginocchia: è un movimento di bacino.'],
+    easier: 'Pesi più leggeri e meno discesa.', harder: 'Discesa di 4 secondi.',
+    figure: { view: 'side', label: 'Stacco rumeno', highlight: ['hamstrings', 'glutes'], props: [BELL],
+      arrows: [{ from: [124, 64], to: [124, 80] }],
+      poses: [stand({ arm: { shoulder: 0 }, leg: { knee: 8 } }), stand({ root: [90, 61], torso: 65, arm: { shoulder: 65 }, leg: { hip: 70, knee: 15, ankle: 0 } })] },
+  }),
+  ex({
+    id: 'ponte-glutei', name: 'Ponte glutei', group: 'main', mode: 'reps', tags: ['dumbbell-optional'], muscles: ['glutes', 'hamstrings'], tempo: [2, 1, 2],
+    cues: ['Sdraiato, piedi a terra vicini ai glutei; con il peso, tieni un manubrio sul bacino.', 'Spingi sui talloni e solleva il bacino fino ad avere spalle, bacino e ginocchia in linea.', 'Stringi i glutei per 1 secondo in alto e scendi lentamente.'],
+    mistakes: ['Inarcare la zona lombare: ferma la spinta quando il corpo è in linea.', 'Spingere con le punte: i talloni restano a terra.'],
+    easier: 'Senza peso.', harder: 'Un piede solo.',
+    figure: { view: 'side', label: 'Ponte glutei', highlight: ['glutes', 'hamstrings'], props: [MAT, BELL],
+      arrows: [{ from: [122, 84], to: [122, 70] }],
+      poses: [lie({ leg: FEET_DOWN, arm: { shoulder: 0 } }), makePose({ root: [122, 90], torso: -100, arm: { shoulder: 0 }, leg: { hip: 20, knee: 100, ankle: 0 } })] },
+  }),
+  ex({
+    id: 'affondo-indietro', name: 'Affondo indietro', group: 'main', mode: 'reps', perSide: true, tags: ['dumbbell-optional'], muscles: ['quads', 'glutes'], tempo: [3, 1, 1],
+    cues: ['In piedi, manubri lungo i fianchi se li usi; fai un passo indietro.', 'Scendi finché il ginocchio davanti è a 90° e quello dietro sfiora il pavimento.', 'Spingi sul tallone davanti per tornare in piedi, busto dritto.'],
+    mistakes: ['Ginocchio davanti che supera molto la punta del piede.', 'Busto che si piega in avanti.'],
+    easier: 'Senza pesi e con meno discesa.', harder: 'Pesi più pesanti o discesa lenta.',
+    figure: { view: 'side', label: 'Affondo indietro', highlight: ['quads', 'glutes'], props: [BELL],
+      arrows: [{ from: [100, 36], to: [100, 60] }],
+      poses: [stand({ arm: { shoulder: 0 } }),
+              makePose({ torso: 0, arm: { shoulder: 0 }, R: { hip: 90, knee: 90, ankle: 0 }, L: { hip: -20, knee: 70, ankle: 90 }, ground: 'feet' })] },
+  }),
+  ex({
+    id: 'donkey-kick', name: 'Donkey kick', group: 'main', mode: 'reps', perSide: true, tags: [], muscles: ['glutes'], tempo: [2, 1, 2],
+    cues: ['A quattro zampe, mani sotto le spalle, schiena piatta.', 'Solleva un ginocchio piegato a 90° spingendo il tallone verso il soffitto.', 'Stringi il gluteo in alto e scendi senza appoggiare il ginocchio.'],
+    mistakes: ['Inarcare la schiena per salire più in alto.', 'Ruotare il bacino: resta fermo.'],
+    easier: 'Appoggia il ginocchio a terra tra una ripetizione e l\'altra.', harder: 'Tieni 2 secondi in alto.',
+    figure: { view: 'side', label: 'Donkey kick', highlight: ['glutes'], props: [MAT],
+      arrows: [{ from: [60, 84], to: [60, 66] }],
+      poses: [quad(78), quad(78, { R: { hip: -12, knee: 90, ankle: 30 } })] },
+  }),
+  ex({
+    id: 'fire-hydrant', name: 'Fire hydrant', group: 'main', mode: 'reps', perSide: true, tags: [], muscles: ['glutes'], tempo: [2, 1, 2],
+    cues: ['A quattro zampe, schiena piatta, ginocchia sotto le anche.', 'Apri un ginocchio di lato mantenendolo piegato a 90°, come un cane vicino a un idrante.', 'Il bacino resta fermo: scendi senza appoggiare il ginocchio.'],
+    mistakes: ['Ruotare il bacino invece di aprire l\'anca.', 'Inarcare la schiena.'],
+    easier: 'Appoggia il ginocchio tra una ripetizione e l\'altra.', harder: 'Tieni 2 secondi in alto.',
+    figure: { view: 'side', label: 'Fire hydrant (visto di lato)', highlight: ['glutes'], props: [MAT],
+      arrows: [{ from: [62, 86], to: [58, 70] }],
+      poses: [quad(78), quad(78, { R: { hip: 33, knee: 90, ankle: 30 } })] },
+  }),
+  ex({
+    id: 'marcia-veloce', name: 'Marcia veloce', group: 'main', mode: 'time', tags: ['cardio'], muscles: ['quads', 'core'],
+    cues: ['In piedi, porta le ginocchia in alto alternando, a ritmo veloce ma senza saltare.', 'Muovi le braccia in opposizione alle gambe.', 'Addome contratto e respiro regolare.'],
+    mistakes: ['Saltellare: un piede resta sempre a terra.'],
+    easier: 'Ritmo più lento.', harder: 'Ginocchia più alte.',
+    figure: { view: 'side', label: 'Marcia veloce', highlight: ['quads', 'core'], props: [],
+      poses: [stand({ R: { hip: 95, knee: 100, shoulder: -30, elbow: 90 }, L: { shoulder: 45, elbow: 90 } }),
+              stand({ L: { hip: 95, knee: 100, shoulder: -30, elbow: 90 }, R: { shoulder: 45, elbow: 90 } })] },
+  }),
+  ex({
+    id: 'mountain-climber', name: 'Mountain climber', group: 'main', mode: 'time', tags: ['cardio'], muscles: ['core', 'quads', 'shoulders'],
+    cues: ['Parti in posizione di plank con le mani sotto le spalle.', 'Porta alternativamente un ginocchio verso il petto, a ritmo controllato.', 'Il bacino resta basso e il corpo in linea: niente salti.'],
+    mistakes: ['Bacino che sale a punta.', 'Ritmo troppo veloce: perdi controllo e fai rumore.'],
+    easier: 'Mani appoggiate su una sedia contro il muro.', harder: 'Aumenta il ritmo restando controllata.',
+    figure: { view: 'side', label: 'Mountain climber', highlight: ['core', 'quads'], props: [MAT],
+      arrows: [{ from: [60, 90], to: [84, 82] }],
+      poses: [plankHigh(73, { R: { hip: 125, knee: 130, ankle: 70 } }), plankHigh(73, { L: { hip: 125, knee: 130, ankle: 70 } })] },
+  }),
+  ex({
+    id: 'squat-raggiungimento', name: 'Squat con raggiungimento', group: 'main', mode: 'time', tags: ['cardio'], muscles: ['quads', 'glutes', 'shoulders'],
+    cues: ['Piedi alla larghezza delle spalle, scendi in squat con le braccia verso il basso.', 'Risali spingendo sui talloni e porta le braccia sopra la testa.', 'Ritmo costante e continuo, senza saltare.'],
+    mistakes: ['Ginocchia che cedono all\'interno.', 'Inarcare la schiena quando alzi le braccia.'],
+    easier: 'Meno profondità e ritmo più lento.', harder: 'Pausa di 1 secondo in basso.',
+    figure: { view: 'side', label: 'Squat con raggiungimento', highlight: ['quads', 'glutes'], props: [],
+      arrows: [{ from: [128, 50], to: [128, 18] }],
+      poses: [squatBottom({ arm: { shoulder: 40, elbow: 0 } }), stand({ arm: { shoulder: 175, elbow: 0 } })] },
+  }),
+  ex({
+    id: 'squat-sumo', name: 'Squat sumo con manubrio', group: 'main', mode: 'reps', tags: ['dumbbell'], muscles: ['glutes', 'quads'], tempo: [3, 1, 1],
+    cues: ['Piedi larghi con le punte leggermente in fuori, manubrio tenuto con due mani davanti al bacino.', 'Scendi con le ginocchia nella direzione delle punte, busto dritto.', 'Risali spingendo sui talloni e stringendo i glutei.'],
+    mistakes: ['Ginocchia che cedono all\'interno.', 'Busto troppo inclinato in avanti.'],
+    easier: 'Senza peso.', harder: 'Pausa di 2 secondi in basso.',
+    figure: { view: 'front', label: 'Squat sumo', highlight: ['glutes', 'quads'], props: [BELL],
+      arrows: [{ from: [100, 24], to: [100, 40] }],
+      poses: [stand({ view: 'front', arm: { shoulder: 3 }, leg: { hip: 18 } }), stand({ view: 'front', arm: { shoulder: 3 }, leg: { hip: 60, knee: 60 } })] },
+  }),
+  ex({
+    id: 'affondo-bulgaro', name: 'Affondo bulgaro', group: 'main', mode: 'reps', perSide: true, tags: ['chair'], muscles: ['quads', 'glutes'], tempo: [3, 1, 1],
+    cues: ['Sedia contro il muro dietro di te: appoggia il collo del piede posteriore sul sedile.', 'Scendi piegando il ginocchio davanti fino a circa 90°, busto dritto.', 'Spingi sul tallone davanti per risalire, senza spingere con il piede dietro.'],
+    mistakes: ['Piede davanti troppo vicino alla sedia: il ginocchio va oltre la punta.', 'Sedia non contro il muro: può scivolare.'],
+    easier: 'Piede dietro appoggiato a terra (affondo normale).', harder: 'Aggiungi un manubrio per mano.',
+    figure: { view: 'side', label: 'Affondo bulgaro', highlight: ['quads', 'glutes'], props: [{ type: 'chair', at: [72, 82], flip: true }, { type: 'wall', at: [54, 0], flip: true }],
+      arrows: [{ from: [112, 36], to: [112, 58] }],
+      poses: [makePose({ root: [100, 61], arm: { shoulder: 0 }, R: { hip: 0, knee: 0, ankle: 0 }, L: { hip: -27, knee: 62, ankle: 50 } }),
+              makePose({ root: [96, 81], arm: { shoulder: 0 }, R: { hip: 85, knee: 85, ankle: 0 }, L: { hip: -45, knee: 104, ankle: 50 } })] },
+  }),
+];

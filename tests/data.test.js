@@ -121,3 +121,37 @@ test('catalogo 1: nessun esercizio con il tag jump e gli stretch/plank sono a te
     assert.equal(EXERCISES.find(x => x.id === id).mode, 'time', id);
   }
 });
+
+// ---- Task 6: catalogo, esercizi principali ----
+const MAIN = ['floor-press', 'piegamenti', 'alzate-laterali', 'shoulder-press-seduto', 'tricipiti-sopra-testa', 'dip-sedia', 'rematore-un-braccio', 'ytw-prono',
+  'alzate-posteriori', 'curl-bicipiti', 'curl-martello', 'squat-goblet', 'squat-corpo-libero', 'stacco-rumeno', 'ponte-glutei', 'affondo-indietro', 'donkey-kick',
+  'fire-hydrant', 'marcia-veloce', 'mountain-climber', 'squat-raggiungimento', 'squat-sumo', 'rematore-due-manubri', 'kickback-tricipiti', 'affondo-bulgaro'];
+const get = id => EXERCISES.find(x => x.id === id);
+test('catalogo 2: i 25 esercizi principali esistono con gruppo main', () => {
+  assert.equal(MAIN.length, 25);
+  for (const id of MAIN) { assert.ok(get(id), 'manca ' + id); assert.equal(get(id).group, 'main', id); }
+});
+test('catalogo 2: piegamenti ha le tre varianti in ordine di difficoltà', () => {
+  assert.deepEqual(get('piegamenti').variants.map(v => v.id), ['inclinati-sedia', 'ginocchia', 'standard']);
+});
+test('catalogo 2: dip-sedia e affondo-bulgaro dicono "sedia contro il muro" e hanno il tag chair', () => {
+  for (const id of ['dip-sedia', 'affondo-bulgaro']) {
+    assert.ok(get(id).cues.join(' ').includes('muro'), id);
+    assert.ok(get(id).tags.includes('chair'), id);
+  }
+});
+test('catalogo 2: nessun esercizio ha il tag jump', () => {
+  assert.ok(EXERCISES.every(e => !e.tags.includes('jump')));
+});
+test('catalogo 2: tag manubri coerenti', () => {
+  for (const id of ['floor-press', 'alzate-laterali', 'shoulder-press-seduto', 'tricipiti-sopra-testa', 'rematore-un-braccio', 'ytw-prono', 'alzate-posteriori', 'curl-bicipiti',
+    'curl-martello', 'squat-goblet', 'stacco-rumeno', 'squat-sumo', 'rematore-due-manubri', 'kickback-tricipiti']) assert.ok(get(id).tags.includes('dumbbell'), id);
+  for (const id of ['ponte-glutei', 'affondo-indietro']) assert.ok(get(id).tags.includes('dumbbell-optional'), id);
+  for (const id of ['squat-corpo-libero', 'piegamenti', 'dip-sedia', 'donkey-kick', 'fire-hydrant', 'mountain-climber']) {
+    assert.ok(!get(id).tags.includes('dumbbell') && !get(id).tags.includes('dumbbell-optional'), id);
+  }
+});
+test('catalogo 2: perSide e mode', () => {
+  for (const id of ['rematore-un-braccio', 'affondo-indietro', 'affondo-bulgaro', 'donkey-kick', 'fire-hydrant']) assert.equal(get(id).perSide, true, id);
+  for (const id of ['marcia-veloce', 'mountain-climber', 'squat-raggiungimento']) assert.equal(get(id).mode, 'time', id);
+});
