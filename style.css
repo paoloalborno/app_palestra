@@ -235,6 +235,18 @@ input[type="range"]::-webkit-slider-runnable-track { height: .4rem; border-radiu
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.6rem; height: 1.6rem; margin-top: -.6rem; border-radius: 50%; background: var(--accent); border: 0; }
 input[type="range"]::-moz-range-track { height: .4rem; border-radius: 999px; background: var(--s2); }
 input[type="range"]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); border: 0; }
+/* dettagli dell'esercizio */
+.stats { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); background: var(--s1); border: 1px solid var(--hair); border-radius: 1rem; overflow: hidden; }
+.stat { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .85rem .3rem; text-align: center; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--hair); }
+.stat-v { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1; white-space: nowrap; }
+.stat-l { font-size: .78rem; color: var(--muted); line-height: 1.15; }
+.setprog { display: flex; align-items: center; gap: .8rem; }
+.segs { display: flex; gap: .35rem; flex: 1; }
+.seg { flex: 1; height: .55rem; border-radius: 999px; background: var(--s2); border: 1.5px solid transparent; transition: background .3s, border-color .3s; }
+.seg.done { background: var(--accent); }
+.seg.current { background: transparent; border-color: var(--accent); }
+.seg-label { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .safety { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; }
 
 /* ---------- medaglie */
