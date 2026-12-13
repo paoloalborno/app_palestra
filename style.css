@@ -1,0 +1,22 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  font-family: system-ui, sans-serif;
+  background: #111827;
+  color: #f9fafb;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom);
+}
+.emoji { font-size: 5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 1rem; }
+.badge {
+  display: inline-block;
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 700;
+  padding: .5rem 1rem;
+  border-radius: 999px;
+}
+.sub { margin-top: 1rem; opacity: .7; }
