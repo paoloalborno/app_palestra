@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STORAGE_KEY, defaultState, load, save, migrate, exportJson, importJson } from '../js/storage.js';
+import { STORAGE_KEY, defaultState, load, save, migrate, exportJson, importJson, defaultProfile, sessionSnapshot, discardSession } from '../js/storage.js';
 import { awardExercise, awardSession, evaluateMedals, startCycle } from '../js/gamification.js';
 
 const fakeStorage = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), _m: m }; };
@@ -95,4 +95,32 @@ test('un backup importato conserva il volume', () => {
   const st = fakeStorage(); const s = defaultState(); s.settings.volume = 40;
   importJson(exportJson(s), st);
   assert.equal(load(st).settings.volume, 40);
+});
+
+test('measures: i vecchi profili senza misure ne ricevono una lista vuota', () => {
+  const st = fakeStorage();
+  st.setItem(STORAGE_KEY, JSON.stringify({ version: 1, settings: {}, profiles: { TOPINO: { xp: 10 } } }));
+  const s = load(st);
+  assert.deepEqual(s.profiles.TOPINO.measures, []);
+  assert.deepEqual(s.profiles.ROSPOLA.measures, []);
+  assert.equal(s.profiles.TOPINO.xp, 10);
+});
+test('measures: le voci rotte si scartano, le buone restano', () => {
+  const st = fakeStorage();
+  const good = { at: '2026-12-14', weightKg: 70, waistCm: 80 };
+  st.setItem(STORAGE_KEY, JSON.stringify({ version: 1, settings: {}, profiles: { TOPINO: { measures: [good, { at: 'nope', weightKg: 70, waistCm: null }, { at: '2026-12-15', weightKg: 'x', waistCm: null }, { at: '2026-12-16', weightKg: 500, waistCm: null }] } } }));
+  assert.deepEqual(load(st).profiles.TOPINO.measures, [good]);
+});
+test('measures: "Ricomincia da zero" non le cancella', () => {
+  const base = defaultProfile();
+  const p = { ...base, measures: [{ at: '2026-12-14', weightKg: 70, waistCm: null }], xp: 50, inProgress: { sessionId: 'x', sessionType: 'A', startedAt: '2026-12-14T10:00:00.000Z', doneIds: [], skippedIds: [], swapDone: false, snapshot: sessionSnapshot(base) } };
+  const out = discardSession(p);
+  assert.equal(out.xp, 0);
+  assert.deepEqual(out.measures, p.measures);
+});
+test('measures: esporta e importa le conserva', () => {
+  const st = fakeStorage(); const s = defaultState();
+  s.profiles.ROSPOLA.measures = [{ at: '2026-12-14', weightKg: 60.5, waistCm: 70 }];
+  importJson(exportJson(s), st);
+  assert.deepEqual(load(st).profiles.ROSPOLA.measures, s.profiles.ROSPOLA.measures);
 });

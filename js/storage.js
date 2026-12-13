@@ -1,6 +1,8 @@
 // Stato dell'app salvato in localStorage, con versione e migrazioni.
 // Gli aggiornamenti dell'app (service worker / CACHE) non toccano mai questi dati.
 
+import { cleanMeasures } from './measures.js';
+
 export const STORAGE_KEY = 'palestra';
 export const CURRENT_VERSION = 1;
 const PROFILES = ['TOPINO', 'ROSPOLA'];
@@ -24,7 +26,7 @@ export function defaultProfile(planId = 'ciclo-1') {
   return {
     planId, xp: 0, awarded: [], sessions: [], sets: [], medals: {},
     weekly: { streak: 0, shields: 0, lastCountedWeek: null },
-    cycles: [], variants: {}, loads: {}, steps: {}, feedback: {}, tried: [], inProgress: null, theme: null,
+    cycles: [], variants: {}, loads: {}, steps: {}, feedback: {}, tried: [], inProgress: null, theme: null, measures: [],
   };
 }
 
@@ -94,6 +96,7 @@ function fillProfile(p) {
     awarded: strArray(p.awarded),
     sessions: Array.isArray(p.sessions) ? p.sessions.filter(s => isObj(s) && isStr(s.id) && (s.sessionType === 'A' || s.sessionType === 'B') && validDate(s.at)) : [],
     sets: Array.isArray(p.sets) ? p.sets.filter(s => isObj(s) && isStr(s.exerciseId)) : [],
+    measures: cleanMeasures(p.measures),
     medals: objOf(p.medals, m => isObj(m) && (m.tier === null || isStr(m.tier)) && isStr(m.at)),
     weekly: { ...w, streak: isNum(w.streak) && w.streak >= 0 ? w.streak : 0, shields: isNum(w.shields) && w.shields >= 0 ? w.shields : 0,
       lastCountedWeek: isStr(w.lastCountedWeek) && ISO_DAY.test(w.lastCountedWeek) ? w.lastCountedWeek : null },
