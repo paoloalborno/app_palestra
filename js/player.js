@@ -20,7 +20,7 @@ export function createPlayer(ex, p, o) {
   const sides = ex.perSide ? ['L', 'R'] : [null];
   const restMs = p.restSec * 1000;
 
-  const S = { extra: 0, phase: 'ready', set: 1, sideIdx: 0, phaseStart: 0, duration: 0, sched: [], idx: 0, paused: false, pausedAt: 0, force: false };
+  const S = { extra: 0, phase: 'ready', set: 1, sideIdx: 0, phaseStart: 0, duration: 0, sched: [], idx: 0, paused: false, pausedAt: 0, force: false, pending: [] };
 
   function workDuration() {
     if (timedMode) return p.seconds * 1000;
@@ -30,7 +30,8 @@ export function createPlayer(ex, p, o) {
     const sched = [];
     if (timedMode) {
       const d = p.seconds * 1000;
-      for (const left of [3000, 2000, 1000]) if (d - left >= 0) sched.push({ at: d - left, ev: { type: 'last3', set } });
+      if (d >= 30000) sched.push({ at: d / 2, ev: { type: 'half', set } });      // metà serie, solo se abbastanza lunga
+      for (const left of [3000, 2000, 1000]) if (d - left >= 0) sched.push({ at: d - left, ev: { type: 'last3', set, phase: 'work', n: left / 1000 } });
     } else if (guided) {
       const [down, hold] = tempo;
       for (let i = 0; i < targetReps; i++) {
@@ -43,6 +44,11 @@ export function createPlayer(ex, p, o) {
       // a parità di istante, il fine ripetizione viene prima dell'inizio della successiva (ordine di inserimento già giusto)
     }
     return sched.sort((a, b) => a.at - b.at);
+  }
+  /** Conto alla rovescia dell'ultimo tratto del recupero (nessuno se dura meno di 3 s). */
+  function restSchedule(dur, set) {
+    if (dur < 3000) return [];
+    return [3000, 2000, 1000].map(left => ({ at: dur - left, ev: { type: 'last3', set, phase: 'rest', n: left / 1000 } }));
   }
   function begin(phase, at, duration, sched = []) {
     S.phase = phase; S.phaseStart = at; S.duration = duration; S.sched = sched; S.idx = 0;
@@ -58,13 +64,14 @@ export function createPlayer(ex, p, o) {
       } else if (S.set < p.sets) {
         out.push({ type: 'setEnd', set: S.set });
         out.push({ type: 'restStart', set: S.set });
-        begin('rest', at, restMs);
+        begin('rest', at, restMs, restSchedule(restMs, S.set));
       } else {
         out.push({ type: 'setEnd', set: S.set });
         out.push({ type: 'done' });
         S.phase = 'done';
       }
     } else if (S.phase === 'switchSide') {
+      out.push({ type: 'workStart', set: S.set });
       beginWork(at);
     } else if (S.phase === 'rest') {
       out.push({ type: 'restEnd', set: S.set });
@@ -74,12 +81,19 @@ export function createPlayer(ex, p, o) {
   }
 
   return {
-    start() { if (S.phase === 'ready') beginWork(now()); },
+    start() { if (S.phase === 'ready') { beginWork(now()); S.pending.push({ type: 'workStart', set: S.set }); } },
     pause() { if (!S.paused && (S.phase !== 'ready' && S.phase !== 'done')) { S.paused = true; S.pausedAt = now(); } },
     resume() { if (S.paused) { S.phaseStart += now() - S.pausedAt; S.paused = false; } },
     skip() { if (S.phase === 'work' || S.phase === 'rest' || S.phase === 'switchSide') S.force = true; },
     /** Allunga il recupero in corso (il pulsante "+15 s"). */
-    addRest(ms) { if (S.phase === 'rest') { S.duration += ms; S.extra += ms; } },
+    addRest(ms) {
+      if (S.phase !== 'rest') return;
+      S.duration += ms; S.extra += ms;
+      // il conto alla rovescia si sposta alla nuova fine del recupero
+      S.sched = restSchedule(S.duration, S.set);
+      const el = Math.max(0, (S.paused ? S.pausedAt : now()) - S.phaseStart);
+      S.idx = S.sched.filter(e => e.at <= el).length;
+    },
     markSetDone() { if (S.phase === 'work') S.force = true; },
     /**
      * Tempo totale dell'esercizio e tempo che resta (serie + cambi lato + recuperi), per la barra che scende a 0.
@@ -103,7 +117,7 @@ export function createPlayer(ex, p, o) {
     },
     tick() {
       if (S.paused || S.phase === 'ready' || S.phase === 'done') return [];
-      const out = [];
+      const out = S.pending.splice(0);
       const t = now();
       while (S.phase !== 'done') {
         const end = S.force ? Math.min(S.phaseStart + S.duration, t) : S.phaseStart + S.duration;
