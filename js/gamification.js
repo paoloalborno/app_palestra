@@ -1,6 +1,6 @@
 // Gamification: XP, livelli, serie settimanale con scudo. Funzioni pure sul Profile (mai in-place).
 // Ogni premio vale UNA volta sola: le chiavi già assegnate stanno in profile.awarded.
-import { weekStart, weeksBetween } from './time.js';
+import { weekStart, weeksBetween, cycleWeeks } from './time.js';
 
 export const XP = { set: 10, exercise: 20, feedback: 5, session: 100, week: 50 };
 
@@ -80,4 +80,113 @@ export function awardSession(p, e) {
     countWeek(q, ws);
   }
   return { profile: q, gained };
+}
+
+// ---------------------------------------------------------------- medaglie
+
+const TIER_ORDER = ['bronze', 'silver', 'gold'];
+const tierFor = (value, steps) => { let t = null; for (const [tier, min] of steps) if (value >= min) t = tier; return t; };
+
+/** Ogni medaglia: tiers null = medaglia semplice; check(p, ctx) → true/false oppure il tier raggiunto. */
+export const MEDALS = [
+  { id: 'first-session', name: 'Si parte!', criterion: 'Completa la tua prima sessione', tiers: null, check: p => p.sessions.length >= 1 },
+  { id: 'sessions', name: 'Costanza', criterion: 'Completa 5 / 10 / 25 sessioni', tiers: ['bronze', 'silver', 'gold'],
+    check: p => tierFor(p.sessions.length, [['bronze', 5], ['silver', 10], ['gold', 25]]) },
+  { id: 'perfect-week', name: 'Settimana perfetta', criterion: 'Fai sia la sessione A sia la B nella stessa settimana', tiers: null, check: p => p.awarded.some(k => k.startsWith('wk:')) },
+  { id: 'streak', name: 'Serie di fuoco', criterion: '2 / 4 / 8 settimane perfette di fila', tiers: ['bronze', 'silver', 'gold'],
+    check: p => tierFor(p.weekly.streak, [['bronze', 2], ['silver', 4], ['gold', 8]]) },
+  { id: 'cycle-complete', name: 'Mese completato', criterion: 'Chiudi un ciclo di 4 settimane raggiungendo l\'obiettivo di sessioni', tiers: null,
+    check: p => p.cycles.some(c => c.closedAt && cycleProgress(p, c).done >= c.goalSessions) },
+  { id: 'variant-up', name: 'Livello su!', criterion: 'Passa a una variante più difficile di un esercizio', tiers: null, check: p => Object.values(p.variants).some(v => v > 0) },
+  { id: 'new-max-load', name: 'Più forte di ieri', criterion: 'Alza i kg di un esercizio rispetto a quando hai iniziato', tiers: null,
+    check: p => {
+      const byEx = {};
+      for (const s of p.sets) if (s.kg != null) (byEx[s.exerciseId] ||= []).push(s.kg);
+      return Object.values(byEx).some(a => Math.max(...a) > Math.min(...a));
+    } },
+  { id: 'explorer', name: 'Esploratore', criterion: 'Prova tutti gli esercizi principali', tiers: null, check: (p, ctx) => ctx.allMainIds.every(id => p.tried.includes(id)) },
+];
+
+/** Assegna le medaglie nuove e gli upgrade di tier. */
+export function evaluateMedals(p, allMainIds, now) {
+  const q = clone(p);
+  const newMedals = [];
+  for (const m of MEDALS) {
+    const res = m.check(q, { allMainIds });
+    if (!res) continue;
+    const tier = m.tiers ? res : null;
+    const have = q.medals[m.id];
+    const better = !have || (tier && TIER_ORDER.indexOf(tier) > TIER_ORDER.indexOf(have.tier));
+    if (!better) continue;
+    q.medals[m.id] = { tier, at: now.toISOString() };
+    newMedals.push({ id: m.id, tier });
+  }
+  return { profile: q, newMedals };
+}
+
+// ---------------------------------------------------------------- cicli di 4 settimane
+
+/** Avvia un ciclo (se non esiste già uno con la stessa settimana di partenza). */
+export function startCycle(p, o) {
+  const id = 'cy-' + o.startWeek;
+  if (p.cycles.some(c => c.id === id)) return p;
+  const q = clone(p);
+  q.cycles.push({ id, startWeek: o.startWeek, goalSessions: o.goalSessions ?? 8, personalGoal: o.personalGoal || '', reward: o.reward || '', closedAt: null, trophy: null });
+  return q;
+}
+
+/** Sessioni (non esercizi singoli) fatte nelle 4 settimane del ciclo. */
+export function cycleProgress(p, c) {
+  const weeks = cycleWeeks(c.startWeek);
+  const done = p.sessions.filter(s => weeks.includes(weekStart(new Date(s.at)))).length;
+  return { done, goal: c.goalSessions };
+}
+
+/** Chiude il ciclo e assegna il trofeo: ≥100 % oro, ≥75 % argento, altrimenti bronzo (mai senza trofeo). */
+export function closeCycle(p, cycleId, now) {
+  const c = p.cycles.find(x => x.id === cycleId);
+  if (!c) throw new Error('ciclo inesistente: ' + cycleId);
+  if (c.closedAt) return { profile: p, trophy: c.trophy };
+  const { done, goal } = cycleProgress(p, c);
+  const ratio = goal > 0 ? done / goal : 1;
+  const trophy = ratio >= 1 ? 'gold' : ratio >= 0.75 ? 'silver' : 'bronze';
+  const q = clone(p);
+  const cc = q.cycles.find(x => x.id === cycleId);
+  cc.closedAt = now.toISOString();
+  cc.trophy = trophy;
+  return { profile: q, trophy };
+}
+
+/** Testo copiabile "Dati per la nuova scheda". */
+export function cycleSummary(p, c) {
+  const { done, goal } = cycleProgress(p, c);
+  const lines = [
+    'Dati per la nuova scheda – ciclo dal ' + c.startWeek + ' (4 settimane)',
+    'Sessioni: ' + done + '/' + goal,
+    'Obiettivo personale: ' + (c.personalGoal || '—'),
+    'Premio: ' + (c.reward || '—'),
+    '',
+    'Esercizi (ultimo feedback / kg raggiunti / variante):',
+  ];
+  const ids = [...new Set([...Object.keys(p.feedback), ...Object.keys(p.loads), ...Object.keys(p.variants)])].sort();
+  for (const id of ids) {
+    const fb = p.feedback[id] || [];
+    lines.push('- ' + id + ': ' + (fb.length ? fb[fb.length - 1] : '—') + (p.loads[id] != null ? ' / ' + p.loads[id] + ' kg' : '') + (p.variants[id] ? ' / variante ' + (p.variants[id] + 1) : ''));
+  }
+  if (!ids.length) lines.push('(nessun dato)');
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------- premi in-app
+
+export const UNLOCKS = [
+  { level: 2, kind: 'title', id: 'costante', name: 'Titolo "Il costante"' },
+  { level: 3, kind: 'theme', id: 'notte', name: 'Tema Notte' },
+  { level: 5, kind: 'frame', id: 'oro', name: 'Cornice dorata' },
+  { level: 8, kind: 'theme', id: 'neon', name: 'Tema Neon' },
+];
+
+/** Tutti i premi sbloccati a quel livello. */
+export function unlockedAt(level) {
+  return UNLOCKS.filter(u => u.level <= level);
 }
