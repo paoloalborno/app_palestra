@@ -10,6 +10,8 @@ import * as session from './ui/session.js';
 import * as exercise from './ui/exercise.js';
 import * as medals from './ui/medals.js';
 import * as cycle from './ui/cycle.js';
+import * as tools from './ui/tools.js';
+import * as settings from './ui/settings.js';
 
 const ACCENT = { TOPINO: '#f59e0b', ROSPOLA: '#ec4899' };
 const cues = createCues();
@@ -28,7 +30,7 @@ function soon(titolo) {
 const SCREENS = {
   pick, home,
   session, exercise, medals, cycle,
-  tools: soon('Strumenti'), settings: soon('Impostazioni'), figure: soon('Figure'),
+  tools, settings, figure: soon('Figure'),
 };
 
 let cleanup = null;
@@ -44,6 +46,7 @@ function render(route) {
   if (profile && store.getState().settings.lastProfile !== profile) {
     store.update(s => ({ ...s, settings: { ...s.settings, lastProfile: profile } }));
   }
+  cues.setMuted(!store.getState().settings.sound);
   const ctx = { route, store, nav: navigate, cues };
   window.scrollTo(0, 0);
   cleanup = (SCREENS[route.name] || pick).mount(app, ctx) || null;

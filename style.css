@@ -121,3 +121,10 @@ h2 { font-size: 1.15rem; }
 body[data-theme="notte"] { --bg: #0a0f1f; --card: #151c36; --line: #2a3566; }
 body[data-theme="neon"] { --bg: #07070d; --card: #12121c; --line: #3a3a60; }
 body[data-theme="neon"] .card, body[data-theme="neon"] .btn.primary { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.switch { flex-direction: row; justify-content: space-between; align-items: center; min-height: 3.5rem; cursor: pointer; }
+.switch input { width: 1.6rem; height: 1.6rem; accent-color: var(--accent); }
+.safety { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; }
+.note.bad { background: rgba(248, 113, 113, .18); color: #fecaca; }
+.note[hidden] { display: none; }
+a.link { text-decoration: none; display: inline-flex; align-items: center; }

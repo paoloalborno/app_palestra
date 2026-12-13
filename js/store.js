@@ -8,6 +8,11 @@ export function getState() {
   return state;
 }
 
+/** Rilegge lo stato da localStorage (dopo un'importazione). */
+export function reload() {
+  state = load();
+}
+
 /** Come update, ma su un solo profilo: fn(profilo) → profilo nuovo. */
 export function updateProfile(name, fn) {
   update(s => ({ ...s, profiles: { ...s.profiles, [name]: fn(s.profiles[name]) } }));

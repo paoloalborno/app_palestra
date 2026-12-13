@@ -4,6 +4,7 @@ import { validateExercise, validatePrescription, validatePlan, estimateMinutes, 
 import { EXERCISES } from '../js/data/exercises.js';
 import { PLANS } from '../js/data/plans.js';
 import { makePose } from '../js/figure/skeleton.js';
+import { REQUIRED, OPTIONAL, SAFETY, CYCLE1_NOTE } from '../js/data/tools.js';
 
 const squatFigure = () => ({
   view: 'side', highlight: ['quads'], props: [],
@@ -243,5 +244,35 @@ test('schede: ogni esercizio compare una sola volta per sessione (il progresso d
   for (const [name, plan] of Object.entries(PLANS)) for (const s of plan.sessions) {
     const ids = Object.values(s.blocks).flat().map(p => p.exerciseId);
     assert.equal(new Set(ids).size, ids.length, name + ' ' + s.id + ' ha esercizi ripetuti');
+  }
+});
+
+test('strumenti: i facoltativi sono seconda coppia di manubri, elastici e panca, ciascuno con "come si fa senza"', () => {
+  assert.deepEqual(OPTIONAL.map(o => o.id), ['manubri-2', 'elastici', 'panca']);
+  for (const o of OPTIONAL) {
+    assert.ok(o.name && o.unlocks && o.without && o.without.trim().length > 0, o.id);
+  }
+});
+test('strumenti: servono una sola coppia di manubri 2–8 kg, due tappetini e due sedie', () => {
+  const bells = REQUIRED.find(r => r.id === 'manubri');
+  assert.ok(bells);
+  assert.equal(bells.pairs, 1);
+  assert.equal(bells.kgMin, 2);
+  assert.equal(bells.kgMax, 8);
+  assert.equal(REQUIRED.find(r => r.id === 'tappetini').qty, 2);
+  assert.equal(REQUIRED.find(r => r.id === 'sedie').qty, 2);
+});
+test('strumenti: la sicurezza cita sedia al muro, pesi a vite e spazio per persona; il ciclo 1 non richiede nulla di facoltativo', () => {
+  const all = SAFETY.join(' ').toLowerCase();
+  assert.ok(all.includes('sedia') && all.includes('muro'));
+  assert.ok(all.includes('vite'));
+  assert.ok(all.includes('60 cm'));
+  assert.ok(/non richiede/.test(CYCLE1_NOTE));
+});
+test('strumenti: nessun esercizio del ciclo 1 richiede il tag "bench" o "band"', () => {
+  const byId = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+  for (const plan of Object.values(PLANS)) for (const s of plan.sessions) for (const p of Object.values(s.blocks).flat()) {
+    const tags = byId[p.exerciseId].tags;
+    assert.ok(!tags.includes('bench') && !tags.includes('band'), p.exerciseId);
   }
 });

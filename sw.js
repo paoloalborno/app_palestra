@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v5';
+const CACHE = 'palestra-v6';
 const ASSETS = [
   './',
   'index.html',
@@ -20,6 +20,7 @@ const ASSETS = [
   'js/data/exercises.js',
   'js/data/plans.js',
   'js/data/schema.js',
+  'js/data/tools.js',
   'js/figure/render.js',
   'js/figure/skeleton.js',
   'js/gamification.js',
@@ -41,6 +42,8 @@ const ASSETS = [
   'js/ui/medals.js',
   'js/ui/profile-pick.js',
   'js/ui/session.js',
+  'js/ui/settings.js',
+  'js/ui/tools.js',
 ];
 
 self.addEventListener('install', e => {

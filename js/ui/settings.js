@@ -1,0 +1,58 @@
+// Impostazioni: audio, backup (esporta / importa), cambio profilo, versione.
+import { h } from './dom.js';
+import { exportJson, importJson } from '../storage.js';
+import { toISODate } from '../time.js';
+
+/** Scarica un file di testo (un backup). */
+function download(filename, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = h('a', { href: url, download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function mount(root, ctx) {
+  const st = ctx.store.getState();
+  const last = st.settings.lastProfile;
+  const message = h('p', { class: 'note', hidden: true, role: 'status' });
+  const say = (text, bad = false) => { message.hidden = false; message.textContent = text; message.classList.toggle('bad', bad); };
+
+  const sound = h('input', { type: 'checkbox', id: 'sound' });
+  sound.checked = st.settings.sound;
+  sound.addEventListener('change', () => {
+    ctx.store.update(s => ({ ...s, settings: { ...s.settings, sound: sound.checked } }));
+    ctx.cues.setMuted(!sound.checked);
+    if (sound.checked) { ctx.cues.unlock().then(() => ctx.cues.play('setEnd')); }
+  });
+
+  const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, id: 'import-file' });
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    if (!confirm('Importare «' + f.name + '»? Sostituirà i dati attuali di questo telefono (ne resta una copia di sicurezza).')) return;
+    let text;
+    try { text = await f.text(); } catch { say('Non riesco a leggere il file.', true); return; }
+    const r = importJson(text);
+    if (!r.ok) { say(r.error, true); return; }
+    ctx.store.reload();
+    say('Backup importato: progressi, medaglie e storico sono tornati.');
+  });
+
+  const version = h('span', {}, '…');
+  if (typeof caches !== 'undefined') caches.keys().then(keys => { version.textContent = keys.filter(k => k.startsWith('palestra-')).sort().pop() || '—'; }).catch(() => { version.textContent = '—'; });
+
+  root.replaceChildren(h('div', { class: 'screen' },
+    h('button', { class: 'link', onclick: () => ctx.nav(last ? '#/p/' + last : '#/') }, '← Indietro'),
+    h('h1', {}, '⚙️ Impostazioni'),
+    h('label', { class: 'card switch' }, h('span', {}, 'Suoni e vibrazione'), sound),
+    h('div', { class: 'card' },
+      h('h2', {}, 'Backup dei dati'),
+      h('p', { class: 'small' }, 'I progressi stanno solo su questo telefono. Esporta un file prima di cambiare telefono o cancellare i dati del browser.'),
+      h('button', { class: 'btn', id: 'export', onclick: () => { download('palestra-backup-' + toISODate(new Date()) + '.json', exportJson(ctx.store.getState())); say('Backup scaricato.'); } }, 'Esporta backup'),
+      h('button', { class: 'btn', id: 'import', onclick: () => file.click() }, 'Importa backup'), file,
+      message),
+    h('button', { class: 'btn', onclick: () => ctx.nav('#/?change=1') }, '👤 Cambia profilo'),
+    h('a', { class: 'link', href: 'figure.html' }, 'Galleria delle figure'),
+    h('p', { class: 'small' }, 'Versione dell\'app: ', version)));
+}
