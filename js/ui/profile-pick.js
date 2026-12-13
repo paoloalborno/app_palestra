@@ -7,7 +7,7 @@ const BLURB = { TOPINO: 'Massa e postura', ROSPOLA: 'Tonificare e dimagrire' };
 /** Scelta del profilo. Se c'è già un profilo usato l'ultima volta si entra direttamente (salvo ?change=1). */
 export function mount(root, ctx) {
   const last = ctx.store.getState().settings.lastProfile;
-  if (last && !ctx.route.query.change) { ctx.nav('#/p/' + last, { replace: true }); return; }
+  if ((last === 'TOPINO' || last === 'ROSPOLA') && !ctx.route.query.change) { ctx.nav('#/p/' + last, { replace: true }); return; }
   const choose = name => {
     update(s => ({ ...s, settings: { ...s.settings, lastProfile: name } }));
     ctx.nav('#/p/' + name);

@@ -35,7 +35,21 @@ const SCREENS = {
 
 let cleanup = null;
 
+/** Se una schermata lancia un errore non si resta con la pagina bianca: i dati non si toccano e si può aprire Impostazioni. */
+function crashScreen(err) {
+  console.error(err);
+  app.replaceChildren(h('div', { class: 'screen center' },
+    h('h1', {}, 'Qualcosa non va'),
+    h('p', { class: 'sub' }, 'I tuoi dati non sono stati cancellati.'),
+    h('button', { class: 'btn primary', onclick: () => location.reload() }, 'Riprova'),
+    h('button', { class: 'btn', onclick: () => navigate('#/settings') }, 'Apri Impostazioni (backup e ripristino)')));
+}
+
 function render(route) {
+  try { renderRoute(route); } catch (err) { crashScreen(err); }
+}
+
+function renderRoute(route) {
   if (cleanup) { cleanup(); cleanup = null; }
   if (route.name !== 'exercise' && route.name !== 'session') cues.release();
   const profile = route.params.profile;

@@ -25,7 +25,20 @@ Ognuno usa il proprio telefono: nessun server, dati solo in `localStorage`.
 - Una sola coppia di manubri → sessioni "a metà alternate": TOPINO ha i manubri nella parte 1 della A e nella parte 2 della B, ROSPOLA al contrario.
 - Il timer calcola dall'orologio (non dai tick): resta corretto con lo schermo spento o l'app in background.
 - Gamification senza colpe: la serie ha uno scudo, i messaggi sono gentili, il trofeo del mese non è mai "assente" (almeno bronzo).
-- Profile.steps/theme e route `cycle` aggiunti rispetto al piano iniziale (vedi ledger dei rulings nel messaggio finale della v1).
+- Profile.steps/theme e route `cycle` aggiunti rispetto al piano iniziale. Y-T-W prono è senza pesi nel mese 1 (i manubri partono da 2 kg).
+- I dati letti da localStorage o da un backup vengono sempre "puliti" (`fillProfile` in `js/storage.js`): un file con tipi sbagliati non può bloccare l'app; una copia precedente si ripristina da Impostazioni.
+
+## Rimandato dalla revisione finale (minori, nessuno blocca l'uso)
+- doppio tocco nello stesso punto dei pulsanti dell'esercizio (Avvia→Pausa, ultima "Serie fatta" → "Salta" del feedback): ignorare i tocchi per ~400 ms dopo ogni cambio di stato
+- riaprire un esercizio già fatto dall'elenco della sessione crea un nuovo "solo:" (XP e feedback di nuovo; due "Facile" nella stessa sessione fanno scattare "Sali")
+- se l'orologio del telefono torna indietro, il recupero resta fermo finché non si recupera il salto (spostare phaseStart)
+- medaglia "Più forte di ieri": confronta massimo e minimo dei kg, quindi scendere da 3 a 2 kg la fa vincere (meglio confrontare col primo kg registrato)
+- alcune varianti "più difficile" (dead-bug, russian twist, affondo bulgaro) suggeriscono manubri quando li ha l'altro profilo; crunch con "mani dietro la testa" poco adatto alla cervicale di TOPINO
+- "kg per mano" mostrato anche per esercizi con un solo manubrio (goblet, sumo, tricipiti)
+- in TOPINO A parte 1 i pesi cambiano 3→2→3→2 kg (cambi di disco non contati nella stima di 64 minuti): ordinare per kg
+- la vibrazione ignora l'interruttore "Suoni e vibrazione" (solo il suono viene silenziato)
+- due finestre aperte insieme (scheda + app installata): store.update riscrive lo stato in memoria su localStorage senza rileggerlo (rileggere con load() dentro update, o ascoltare l'evento storage)
+- varie: #/figure mostra ancora "In arrivo"; una sessione a metà non si può ricominciare da capo (solo riprendere); "← Indietro" usa history.back() anche senza cronologia; lo schermo resta acceso sull'elenco dopo un esercizio da solo; il service worker mette in cache anche risposte non riuscite; nel feedback si può scegliere 1 kg (sotto il minimo dei manubri)
 
 ## Da fare / idee
 - La scheda del mese 2: l'utente porta i "Dati per la nuova scheda" copiati dal mese 1.

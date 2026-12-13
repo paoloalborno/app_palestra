@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { createFigure } from '../figure/render.js';
 import { createPlayer } from '../player.js';
-import { cueForEvent } from '../cues.js';
+import { bestCue } from '../cues.js';
 import { stepFor } from '../progression.js';
 import { mountFeedback } from './feedback.js';
 import { BY_ID, findPrescription, prescriptionText, sessionItems, continueSession } from './session.js';
@@ -74,11 +74,9 @@ export function mount(root, ctx) {
     if (!player || finished) return;
     const evs = player.tick();
     const hasDone = evs.some(e => e.type === 'done');
-    for (const e of evs) {
-      if (e.type === 'setEnd') setsDone += 1;
-      const cue = cueForEvent(e);
-      if (cue && !(cue === 'setEnd' && hasDone)) ctx.cues.play(cue);
-    }
+    for (const e of evs) if (e.type === 'setEnd') setsDone += 1;
+    const cue = bestCue(evs);          // un solo segnale, anche dopo un lungo periodo in background
+    if (cue) ctx.cues.play(cue);
     if (hasDone) { finish(); return; }
     refresh();
   };

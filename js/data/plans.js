@@ -22,7 +22,7 @@ export const PLANS = {
         blocks: {
           warmup: TOPINO_WARMUP,
           first: [R('ponte-glutei', 3, [10, 12], 45), R('squat-corpo-libero', 3, [10, 12], 60), R('crunch-lento', 3, [10, 12], 45), T('plank-laterale', 2, 25, 20), R('alzate-gambe', 2, [8, 10], 45)],
-          second: [R('rematore-un-braccio', 2, [10, 12], 60, 3), R('ytw-prono', 2, [8, 10], 45, 1), R('alzate-posteriori', 2, [10, 12], 60, 2), R('curl-bicipiti', 3, [8, 12], 60, 3), R('curl-martello', 2, [10, 12], 45, 3)],
+          second: [R('rematore-un-braccio', 2, [10, 12], 60, 3), R('ytw-prono', 2, [8, 10], 45), R('alzate-posteriori', 2, [10, 12], 60, 2), R('curl-bicipiti', 3, [8, 12], 60, 3), R('curl-martello', 2, [10, 12], 45, 3)],
           cooldown: [T('stretch-quadricipiti', 2, 30, 10), T('stretch-glutei', 2, 30, 10), T('stretch-schiena', 1, 40, 0)],
         } },
     ],

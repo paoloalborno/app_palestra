@@ -23,6 +23,20 @@ export function nextPending(session, ip) {
   return it ? it.p.exerciseId : null;
 }
 
+/** A quale data attribuire la sessione: quella di inizio (così una sessione cominciata domenica sera e finita dopo mezzanotte conta per la domenica), salvo date strane o sessioni "dimenticate" da oltre 12 ore. */
+export function attributionDate(ip, now) {
+  const t = Date.parse(ip.startedAt);
+  if (Number.isNaN(t) || t > now.getTime() || now.getTime() - t > 12 * 3600 * 1000) return now;
+  return new Date(t);
+}
+
+/** Una sessione vale come completata se si è fatta almeno metà degli esercizi delle due parti principali. */
+export function isCompleteEnough(session, ip) {
+  const main = [...session.blocks.first, ...session.blocks.second];
+  if (main.length === 0) return true;
+  return main.filter(x => ip.doneIds.includes(x.exerciseId)).length >= Math.ceil(main.length / 2);
+}
+
 /** Vero quando la parte 1 è chiusa, il cambio manubri non è stato fatto e nella parte 2 resta qualcosa da fare. */
 export function needsSwap(session, ip) {
   if (ip.swapDone) return false;
@@ -77,11 +91,21 @@ let lastResult = null;     // esito dell'ultima sessione, mostrato subito dopo l
 function finishSession(ctx, name, sid) {
   const now = new Date();
   const ip = ctx.store.getState().profiles[name].inProgress;
+  const session = PLANS[name].sessions.find(s => s.id === sid);
+  if (!isCompleteEnough(session, ip)) {
+    // quasi tutto saltato: niente premio di sessione (gli XP dei singoli esercizi fatti restano)
+    ctx.store.updateProfile(name, prof => ({ ...prof, inProgress: null }));
+    lastResult = { name, sid, partial: true, done: ip.doneIds.length, total: sessionItems(session).length };
+    ctx.cues.release();
+    ctx.nav('#/p/' + name + '/s/' + sid + '?done=1', { replace: true });
+    return;
+  }
+  const at = attributionDate(ip, now);
   const durationSec = Math.min(MAX_SESSION_SEC, Math.max(0, Math.round((now - new Date(ip.startedAt)) / 1000)));
   let gained = 0, medals = [], levelBefore = 0, levelAfter = 0;
   ctx.store.updateProfile(name, prof => {
     levelBefore = levelForXp(prof.xp).level;
-    const a = awardSession(prof, { sessionId: ip.sessionId, sessionType: sid, at: now, durationSec });
+    const a = awardSession(prof, { sessionId: ip.sessionId, sessionType: sid, at, durationSec });
     const m = evaluateMedals(a.profile, mainIds(name), now);
     gained = a.gained; medals = m.newMedals; levelAfter = levelForXp(m.profile.xp).level;
     return m.profile;
@@ -93,6 +117,14 @@ function finishSession(ctx, name, sid) {
 }
 
 // ---------------------------------------------------------------- schermate
+
+function partialScreen(root, ctx, r) {
+  root.replaceChildren(h('div', { class: 'screen center' },
+    h('h1', {}, 'Sessione chiusa'),
+    h('p', { class: 'big' }, r.done + ' esercizi su ' + r.total),
+    h('p', { class: 'sub' }, 'Questa volta non conta come sessione completata, ma gli XP degli esercizi che hai fatto restano tuoi. Quando vuoi, ricominciamo.'),
+    h('button', { class: 'btn primary', onclick: () => ctx.nav('#/p/' + r.name, { replace: true }) }, 'Torna alla home')));
+}
 
 function swapScreen(root, ctx, name, session, ip) {
   const other = otherProfile(name);
@@ -159,7 +191,7 @@ export function mount(root, ctx) {
   const session = PLANS[name].sessions.find(s => s.id === sid);
   const prof = ctx.store.getState().profiles[name];
   const ip = prof.inProgress && prof.inProgress.sessionType === sid ? prof.inProgress : null;
-  if (ctx.route.query.done && lastResult && lastResult.name === name) return mountCelebration(root, ctx, lastResult);
+  if (ctx.route.query.done && lastResult && lastResult.name === name) return lastResult.partial ? partialScreen(root, ctx, lastResult) : mountCelebration(root, ctx, lastResult);
   if (ctx.route.query.swap && ip && needsSwap(session, ip)) return swapScreen(root, ctx, name, session, ip);
   listScreen(root, ctx, name, session);
 }

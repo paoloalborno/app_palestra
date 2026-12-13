@@ -145,9 +145,9 @@ test('catalogo 2: nessun esercizio ha il tag jump', () => {
   assert.ok(EXERCISES.every(e => !e.tags.includes('jump')));
 });
 test('catalogo 2: tag manubri coerenti', () => {
-  for (const id of ['floor-press', 'alzate-laterali', 'shoulder-press-seduto', 'tricipiti-sopra-testa', 'rematore-un-braccio', 'ytw-prono', 'alzate-posteriori', 'curl-bicipiti',
+  for (const id of ['floor-press', 'alzate-laterali', 'shoulder-press-seduto', 'tricipiti-sopra-testa', 'rematore-un-braccio', 'alzate-posteriori', 'curl-bicipiti',
     'curl-martello', 'squat-goblet', 'stacco-rumeno', 'squat-sumo', 'rematore-due-manubri', 'kickback-tricipiti']) assert.ok(get(id).tags.includes('dumbbell'), id);
-  for (const id of ['ponte-glutei', 'affondo-indietro']) assert.ok(get(id).tags.includes('dumbbell-optional'), id);
+  for (const id of ['ponte-glutei', 'affondo-indietro', 'ytw-prono']) assert.ok(get(id).tags.includes('dumbbell-optional'), id);
   for (const id of ['squat-corpo-libero', 'piegamenti', 'dip-sedia', 'donkey-kick', 'fire-hydrant', 'mountain-climber']) {
     assert.ok(!get(id).tags.includes('dumbbell') && !get(id).tags.includes('dumbbell-optional'), id);
   }
@@ -275,4 +275,22 @@ test('strumenti: nessun esercizio del ciclo 1 richiede il tag "bench" o "band"',
     const tags = byId[p.exerciseId].tags;
     assert.ok(!tags.includes('bench') && !tags.includes('band'), p.exerciseId);
   }
+});
+
+test('revisione: ytw-prono nel ciclo 1 si fa senza pesi (con manubri da 2 kg minimo sarebbe troppo per un principiante con cervicale delicata)', () => {
+  for (const plan of Object.values(PLANS)) for (const s of plan.sessions) for (const p of Object.values(s.blocks).flat()) {
+    if (p.exerciseId === 'ytw-prono') assert.equal(p.startKg, null);
+  }
+  assert.ok(!EXERCISES.find(e => e.id === 'ytw-prono').tags.includes('dumbbell'));
+});
+test('revisione: nessuna indicazione chiede pesi sotto il minimo dei manubri (2 kg)', () => {
+  const txt = EXERCISES.flatMap(e => [...e.cues, ...e.mistakes]).join(' ');
+  assert.ok(!/\b1\s*[–-]\s*2\s*kg|\b1 kg\b/.test(txt));
+});
+test('revisione: estensioni tricipiti sopra la testa dicono di controllare le ghiere e di fermarsi se il collo tira', () => {
+  const e = EXERCISES.find(x => x.id === 'tricipiti-sopra-testa');
+  const t = e.cues.join(' ').toLowerCase();
+  assert.ok(t.includes('ghiere'));
+  assert.ok(t.includes('collo'));
+  assert.equal(e.cues.length, 3);
 });

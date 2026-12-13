@@ -14,6 +14,22 @@ export function cueForEvent(ev) {
   }
 }
 
+const PRIORITY = ['fanfare', 'setEnd', 'restEnd', 'beep3', 'tick', 'phase'];
+
+/**
+ * Un solo segnale per un gruppo di eventi: il più importante. Serve quando l'app torna dallo sfondo e il player
+ * restituisce tutti gli eventi accumulati: meglio un suono solo che una raffica.
+ */
+export function bestCue(events) {
+  let best = null, rank = Infinity;
+  for (const e of events) {
+    const c = cueForEvent(e);
+    const r = c ? PRIORITY.indexOf(c) : -1;
+    if (r >= 0 && r < rank) { best = c; rank = r; }
+  }
+  return best;
+}
+
 // [frequenza Hz, durata s, pausa prima s]
 const SOUNDS = {
   tick: [[880, 0.05, 0]],

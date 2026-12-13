@@ -1,6 +1,6 @@
 // Impostazioni: audio, backup (esporta / importa), cambio profilo, versione.
 import { h } from './dom.js';
-import { exportJson, importJson } from '../storage.js';
+import { exportJson, importJson, restorePrev } from '../storage.js';
 import { toISODate } from '../time.js';
 
 /** Scarica un file di testo (un backup). */
@@ -39,6 +39,16 @@ export function mount(root, ctx) {
     say('Backup importato: progressi, medaglie e storico sono tornati.');
   });
 
+  let hasPrev = false;
+  try { hasPrev = localStorage.getItem('palestra.prev') != null; } catch { /* storage non disponibile */ }
+  const restore = hasPrev && h('button', { class: 'btn', id: 'restore', onclick: () => {
+    if (!confirm('Ripristinare la copia precedente? I dati attuali diventano a loro volta la copia di sicurezza.')) return;
+    const r = restorePrev();
+    if (!r.ok) { say(r.error, true); return; }
+    ctx.store.reload();
+    say('Copia precedente ripristinata.');
+  } }, 'Ripristina la copia precedente');
+
   const version = h('span', {}, '…');
   if (typeof caches !== 'undefined') caches.keys().then(keys => { version.textContent = keys.filter(k => k.startsWith('palestra-')).sort().pop() || '—'; }).catch(() => { version.textContent = '—'; });
 
@@ -51,6 +61,7 @@ export function mount(root, ctx) {
       h('p', { class: 'small' }, 'I progressi stanno solo su questo telefono. Esporta un file prima di cambiare telefono o cancellare i dati del browser.'),
       h('button', { class: 'btn', id: 'export', onclick: () => { download('palestra-backup-' + toISODate(new Date()) + '.json', exportJson(ctx.store.getState())); say('Backup scaricato.'); } }, 'Esporta backup'),
       h('button', { class: 'btn', id: 'import', onclick: () => file.click() }, 'Importa backup'), file,
+      restore,
       message),
     h('button', { class: 'btn', onclick: () => ctx.nav('#/?change=1') }, '👤 Cambia profilo'),
     h('a', { class: 'link', href: 'figure.html' }, 'Galleria delle figure'),

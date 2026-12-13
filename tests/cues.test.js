@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cueForEvent, createCues } from '../js/cues.js';
+import { cueForEvent, createCues, bestCue } from '../js/cues.js';
 
 class FakeAudioContext {
   constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = {}; this.oscillators = 0; this.resumed = 0; FakeAudioContext.last = this; }
@@ -58,4 +58,22 @@ test('wake richiede lo schermo acceso e release lo rilascia', async () => {
   const c = createCues(env(nav));
   await c.wake(); await c.release();
   assert.equal(requested, 1); assert.equal(released, 1);
+});
+
+test('bestCue: nessun evento o nessun segnale → null', () => {
+  assert.equal(bestCue([]), null);
+  assert.equal(bestCue([{ type: 'restStart' }, { type: 'switchSide' }]), null);
+});
+test('bestCue: fine serie + inizio recupero → solo il segnale di fine serie', () => {
+  assert.equal(bestCue([{ type: 'setEnd' }, { type: 'restStart' }]), 'setEnd');
+});
+test('bestCue: raffica dopo il ritorno dallo sfondo → un solo segnale, il più importante', () => {
+  const burst = [...Array(23).fill({ type: 'repPhase' }), ...Array(8).fill({ type: 'rep' }), { type: 'setEnd' }, { type: 'restStart' }, { type: 'restEnd' }, { type: 'last3' }];
+  assert.equal(bestCue(burst), 'setEnd');
+  assert.equal(bestCue([...burst, { type: 'done' }]), 'fanfare');
+});
+test('bestCue: priorità fanfare > fine serie > fine recupero > ultimi 3 s > ripetizione > fase', () => {
+  assert.equal(bestCue([{ type: 'restEnd' }, { type: 'last3' }]), 'restEnd');
+  assert.equal(bestCue([{ type: 'last3' }, { type: 'rep' }]), 'beep3');
+  assert.equal(bestCue([{ type: 'repPhase' }, { type: 'rep' }]), 'tick');
 });

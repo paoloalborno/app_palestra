@@ -38,32 +38,93 @@ export function defaultState() {
 }
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isStr = v => typeof v === 'string';
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const validDate = s => isStr(s) && !Number.isNaN(Date.parse(s));
+const strArray = v => (Array.isArray(v) ? v.filter(isStr) : []);
+/** Oggetto con solo i valori che passano ok(); qualunque altra cosa → {}. */
+const objOf = (v, ok) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => ok(x))) : {});
+const TROPHIES = ['bronze', 'silver', 'gold'];
 
-/** Completa i campi mancanti senza perdere quelli presenti. */
+function fillInProgress(ip) {
+  if (!isObj(ip) || !isStr(ip.sessionId) || !(ip.sessionType === 'A' || ip.sessionType === 'B') || !validDate(ip.startedAt)) return null;
+  return { ...ip, doneIds: strArray(ip.doneIds), skippedIds: strArray(ip.skippedIds), swapDone: ip.swapDone === true };
+}
+
+/**
+ * Rende sano un profilo letto da fuori (localStorage, backup): ogni campo col tipo giusto, elementi rotti scartati.
+ * I campi che questa versione non conosce restano (un backup di una versione più nuova non perde nulla).
+ */
 function fillProfile(p) {
-  return { ...defaultProfile(), ...(isObj(p) ? p : {}) };
+  const d = defaultProfile();
+  if (!isObj(p)) return d;
+  const w = isObj(p.weekly) ? p.weekly : {};
+  return {
+    ...p,
+    planId: isStr(p.planId) && p.planId ? p.planId : d.planId,
+    xp: isNum(p.xp) && p.xp >= 0 ? p.xp : 0,
+    awarded: strArray(p.awarded),
+    sessions: Array.isArray(p.sessions) ? p.sessions.filter(s => isObj(s) && isStr(s.id) && (s.sessionType === 'A' || s.sessionType === 'B') && validDate(s.at)) : [],
+    sets: Array.isArray(p.sets) ? p.sets.filter(s => isObj(s) && isStr(s.exerciseId)) : [],
+    medals: objOf(p.medals, m => isObj(m) && (m.tier === null || isStr(m.tier)) && isStr(m.at)),
+    weekly: { ...w, streak: isNum(w.streak) && w.streak >= 0 ? w.streak : 0, shields: isNum(w.shields) && w.shields >= 0 ? w.shields : 0,
+      lastCountedWeek: isStr(w.lastCountedWeek) && ISO_DAY.test(w.lastCountedWeek) ? w.lastCountedWeek : null },
+    cycles: Array.isArray(p.cycles) ? p.cycles.filter(c => isObj(c) && isStr(c.id) && isStr(c.startWeek) && ISO_DAY.test(c.startWeek)).map(c => ({
+      ...c, goalSessions: isNum(c.goalSessions) && c.goalSessions > 0 ? c.goalSessions : 8, personalGoal: isStr(c.personalGoal) ? c.personalGoal : '', reward: isStr(c.reward) ? c.reward : '',
+      closedAt: validDate(c.closedAt) ? c.closedAt : null, trophy: TROPHIES.includes(c.trophy) ? c.trophy : null })) : [],
+    variants: objOf(p.variants, isNum),
+    loads: objOf(p.loads, isNum),
+    steps: objOf(p.steps, s => isObj(s) && isNum(s.reps) && isNum(s.tempo)),
+    feedback: Object.fromEntries(Object.entries(objOf(p.feedback, Array.isArray)).map(([k, a]) => [k, a.filter(x => x === 'easy' || x === 'ok' || x === 'hard')])),
+    tried: strArray(p.tried),
+    inProgress: fillInProgress(p.inProgress),
+    theme: isStr(p.theme) ? p.theme : null,
+  };
+}
+
+function fillSettings(s) {
+  const d = defaultState().settings;
+  const x = isObj(s) ? s : {};
+  return { ...d, ...x,
+    lastProfile: PROFILES.includes(x.lastProfile) ? x.lastProfile : null,
+    sound: typeof x.sound === 'boolean' ? x.sound : d.sound,
+    disclaimerSeen: typeof x.disclaimerSeen === 'boolean' ? x.disclaimerSeen : d.disclaimerSeen };
+}
+
+/** Vero se migrate() sa leggere questo valore (oggetto con versione intera da 0 a quella corrente). */
+export function canMigrate(raw) {
+  return isObj(raw) && Number.isInteger(raw.version) && raw.version >= 0 && raw.version <= CURRENT_VERSION;
 }
 
 /**
  * Porta qualunque dato letto alla versione corrente.
- * Forma sbagliata o versione futura → stato di default (il chiamante conserva l'originale).
+ * Forma sbagliata o versione futura → stato di default (il chiamante conserva l'originale: vedi load).
  * @returns {State}
  */
 export function migrate(raw) {
-  if (!isObj(raw)) return defaultState();
-  const v = raw.version;
-  if (typeof v !== 'number' || v > CURRENT_VERSION) return defaultState();
+  if (!canMigrate(raw)) return defaultState();
   let data = raw;
   // Migrazioni: una per salto di versione.
-  if (v < 1) {
+  if (raw.version < 1) {
     // v0 → v1: lo stato non aveva profili; si riparte da quelli di default.
     data = { version: 1, settings: {}, profiles: {} };
   }
   const profiles = isObj(data.profiles) ? data.profiles : {};
   const out = defaultState();
-  out.settings = { ...out.settings, ...(isObj(data.settings) ? data.settings : {}) };
+  out.settings = fillSettings(data.settings);
   for (const name of PROFILES) out.profiles[name] = fillProfile(profiles[name]);
   return out;
+}
+
+/** Tiene da parte un testo che non si riesce a leggere; se ce n'era già un altro lo sposta in palestra.corrupt2. */
+function keepCorrupt(storage, text) {
+  try {
+    const old = storage.getItem('palestra.corrupt');
+    if (old === text) return;
+    if (old != null) storage.setItem('palestra.corrupt2', old);
+    storage.setItem('palestra.corrupt', text);
+  } catch { /* spazio finito: pazienza */ }
 }
 
 /** @returns {State} */
@@ -72,9 +133,11 @@ export function load(storage = globalThis.localStorage) {
   try { text = storage.getItem(STORAGE_KEY); } catch { return defaultState(); }
   if (text == null) return defaultState();
   try {
-    return migrate(JSON.parse(text));
+    const raw = JSON.parse(text);
+    if (!canMigrate(raw)) keepCorrupt(storage, text);     // JSON valido ma non leggibile (es. versione futura): l'originale non va perso
+    return migrate(raw);
   } catch {
-    try { storage.setItem('palestra.corrupt', text); } catch { /* spazio finito: pazienza */ }
+    keepCorrupt(storage, text);
     return defaultState();
   }
 }
@@ -87,19 +150,37 @@ export function exportJson(state) {
   return JSON.stringify(state, null, 2);
 }
 
-/** Valida e importa un backup. Lo stato attuale resta in 'palestra.prev'. */
+/** Valida e importa un backup. Lo stato attuale resta in 'palestra.prev' (e il precedente ancora in 'palestra.prev2'). */
 export function importJson(text, storage = globalThis.localStorage) {
   let data;
   try { data = JSON.parse(text); } catch { return { ok: false, error: 'Il file non è un backup valido (non è JSON).' }; }
-  if (!isObj(data) || typeof data.version !== 'number' || !isObj(data.profiles)) {
+  if (!isObj(data) || !Number.isInteger(data.version) || data.version < 0 || !isObj(data.profiles)) {
     return { ok: false, error: 'Il file non sembra un backup di App Palestra.' };
   }
   if (data.version > CURRENT_VERSION) {
     return { ok: false, error: 'Il backup viene da una versione più nuova dell\'app.' };
   }
+  if (!PROFILES.some(n => isObj(data.profiles[n]))) {
+    return { ok: false, error: 'Il file non contiene i profili TOPINO o ROSPOLA: non lo importo per non cancellare i tuoi dati.' };
+  }
   const state = migrate(data);
-  const prev = storage.getItem(STORAGE_KEY);
-  if (prev != null) storage.setItem('palestra.prev', prev);
+  const cur = storage.getItem(STORAGE_KEY);
+  if (cur != null) {
+    const older = storage.getItem('palestra.prev');
+    if (older != null) storage.setItem('palestra.prev2', older);
+    storage.setItem('palestra.prev', cur);
+  }
   save(state, storage);
   return { ok: true, state };
+}
+
+/** Rimette la copia precedente ('palestra.prev') al posto dei dati attuali, che diventano a loro volta la copia. */
+export function restorePrev(storage = globalThis.localStorage) {
+  const prev = storage.getItem('palestra.prev');
+  if (prev == null) return { ok: false, error: 'Non c\'è nessuna copia precedente da ripristinare.' };
+  try { if (!canMigrate(JSON.parse(prev))) throw new Error('versione'); } catch { return { ok: false, error: 'La copia precedente non è leggibile.' }; }
+  const cur = storage.getItem(STORAGE_KEY);
+  storage.setItem(STORAGE_KEY, prev);
+  if (cur != null) storage.setItem('palestra.prev', cur); else storage.removeItem('palestra.prev');
+  return { ok: true, state: load(storage) };
 }
