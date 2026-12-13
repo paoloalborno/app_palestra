@@ -1,5 +1,40 @@
-const CACHE = 'palestra-v2';
-const ASSETS = ['./', 'index.html', 'style.css', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'];
+const CACHE = 'palestra-v3';
+const ASSETS = [
+  './',
+  'index.html',
+  'figure.html',
+  'style.css',
+  'manifest.json',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/maskable-192.png',
+  'icons/maskable-512.png',
+  'js/app.js',
+  'js/cues.js',
+  'js/data/ex/cooldown.js',
+  'js/data/ex/core.js',
+  'js/data/ex/helpers.js',
+  'js/data/ex/main-lower.js',
+  'js/data/ex/main-upper.js',
+  'js/data/ex/warmup.js',
+  'js/data/exercises.js',
+  'js/data/plans.js',
+  'js/data/schema.js',
+  'js/figure/render.js',
+  'js/figure/skeleton.js',
+  'js/gamification.js',
+  'js/player.js',
+  'js/progression.js',
+  'js/router.js',
+  'js/storage.js',
+  'js/store.js',
+  'js/time.js',
+  'js/ui/disclaimer.js',
+  'js/ui/dom.js',
+  'js/ui/figure-review.js',
+  'js/ui/home.js',
+  'js/ui/profile-pick.js',
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

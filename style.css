@@ -1,22 +1,59 @@
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; }
+:root { --bg: #111827; --card: #1f2937; --line: #374151; --text: #f9fafb; --muted: #9ca3af; }
+html, body { min-height: 100%; }
 body {
+  --accent: #f59e0b;
   font-family: system-ui, sans-serif;
-  background: #111827;
-  color: #f9fafb;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom);
+  font-size: 18px;
+  line-height: 1.35;
+  background: var(--bg);
+  color: var(--text);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow-x: hidden;
 }
-.emoji { font-size: 5rem; }
-h1 { font-size: 2rem; margin: .5rem 0 1rem; }
-.badge {
-  display: inline-block;
-  background: #f59e0b;
-  color: #111827;
-  font-weight: 700;
-  padding: .5rem 1rem;
-  border-radius: 999px;
-}
-.sub { margin-top: 1rem; opacity: .7; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.15rem; }
+.screen { max-width: 36rem; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; gap: .9rem; }
+.screen.center { min-height: 100vh; justify-content: center; text-align: center; }
+.sub, .small { color: var(--muted); }
+.small { font-size: .9rem; }
+.big { font-size: 1.4rem; font-weight: 700; }
+.section { margin-top: .4rem; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; color: inherit; font: inherit; text-align: left; }
+.hero { border-color: var(--accent); }
+.hello { font-size: 1.5rem; font-weight: 800; }
+.title { color: var(--accent); font-weight: 700; }
+.bar { height: .8rem; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s; }
+
+.btn { min-height: 3rem; padding: .7rem 1rem; border-radius: .8rem; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #111827; }
+.btn:active, .card.session:active, .profile-btn:active { transform: scale(.98); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .4rem; }
+
+.profile-btn { min-height: 7rem; border-radius: 1.2rem; border: 2px solid; background: var(--card); color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; cursor: pointer; }
+.profile-btn[data-profile="TOPINO"] { border-color: #f59e0b; }
+.profile-btn[data-profile="ROSPOLA"] { border-color: #ec4899; }
+.profile-name { font-size: 1.8rem; font-weight: 800; }
+.profile-btn[data-profile="TOPINO"] .profile-name { color: #f59e0b; }
+.profile-btn[data-profile="ROSPOLA"] .profile-name { color: #ec4899; }
+.profile-blurb { color: var(--muted); }
+
+.card.session { flex-direction: row; align-items: center; gap: 1rem; position: relative; cursor: pointer; min-height: 5rem; }
+.card.session.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.session-id { font-size: 2.2rem; font-weight: 900; color: var(--accent); min-width: 2.2rem; text-align: center; }
+.session-body { display: flex; flex-direction: column; gap: .15rem; }
+.session-title { font-weight: 700; font-size: 1.1rem; }
+.couple { color: var(--text); }
+.tag { position: absolute; top: -.6rem; right: .8rem; background: var(--accent); color: #111827; font-size: .75rem; font-weight: 800; padding: .15rem .6rem; border-radius: 999px; }
+.card.resume { flex-direction: row; align-items: center; gap: .5rem; background: var(--accent); color: #111827; border-color: var(--accent); cursor: pointer; }
+.card.resume .small { color: #111827; }
+
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.dot { padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.dot.on { background: var(--accent); border-color: var(--accent); color: #111827; font-weight: 700; }
+
+#overlay[hidden] { display: none; }
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .75); display: grid; place-items: center; padding: 1.5rem; z-index: 10; }
+.modal { max-width: 24rem; width: 100%; text-align: center; gap: .8rem; }

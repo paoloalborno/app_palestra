@@ -1,0 +1,21 @@
+import { h } from './dom.js';
+import { update } from '../store.js';
+
+const NAMES = { TOPINO: 'TOPINO', ROSPOLA: 'ROSPOLA' };
+const BLURB = { TOPINO: 'Massa e postura', ROSPOLA: 'Tonificare e dimagrire' };
+
+/** Scelta del profilo. Se c'è già un profilo usato l'ultima volta si entra direttamente (salvo ?change=1). */
+export function mount(root, ctx) {
+  const last = ctx.store.getState().settings.lastProfile;
+  if (last && !ctx.route.query.change) { ctx.nav('#/p/' + last, { replace: true }); return; }
+  const choose = name => {
+    update(s => ({ ...s, settings: { ...s.settings, lastProfile: name } }));
+    ctx.nav('#/p/' + name);
+  };
+  root.replaceChildren(h('div', { class: 'screen center' },
+    h('h1', {}, 'Chi si allena?'),
+    h('p', { class: 'sub' }, 'Ognuno ha i suoi dati, su questo telefono.'),
+    ...Object.keys(NAMES).map(n => h('button', { class: 'profile-btn', 'data-profile': n, onclick: () => choose(n) },
+      h('span', { class: 'profile-name' }, NAMES[n]),
+      h('span', { class: 'profile-blurb' }, BLURB[n])))));
+}

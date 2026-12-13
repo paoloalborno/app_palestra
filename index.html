@@ -11,12 +11,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <div class="emoji">🏋️</div>
-  <h1>App Palestra</h1>
-  <p class="badge">🚧 Work in progress</p>
-  <p class="sub">Torna presto: stiamo costruendo qualcosa di forte.</p>
-</main>
+<div id="app"></div>
+<div id="overlay" hidden></div>
+<noscript>Serve JavaScript per usare App Palestra.</noscript>
+<script type="module" src="js/app.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
