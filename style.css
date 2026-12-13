@@ -1,9 +1,9 @@
 /* App Palestra – stile "palestra premium": nero profondo, linee sottili, un solo colore d'accento per profilo (ottone per TOPINO, rosa per ROSPOLA).
-   Font: Barlow Condensed (titoli e numeri) e Inter (testo), nella cartella fonts/ così funzionano anche offline. */
+   Font: Barlow Condensed (titoli e numeri) e Barlow (testo), nella cartella fonts/ così funzionano anche offline. */
 @font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600.woff2) format('woff2'); }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700.woff2) format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format('woff2'); }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 :root {
@@ -13,7 +13,7 @@
   --rest: #8fa9cf;
   --good: #5fcf9a; --bad: #f0707a;
   --display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ease: cubic-bezier(.22, .9, .3, 1);
   --tab-h: 4.3rem;
 }
@@ -21,7 +21,7 @@ body[data-profile="ROSPOLA"] { --accent: #ee5f90; --on-accent: #1a0710; }
 body { --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--s1)); }
 html, body { min-height: 100%; background: var(--bg); }
 body {
-  font-family: var(--font); font-weight: 400; font-size: 16px; line-height: 1.4; color: var(--text);
+  font-family: var(--font); font-weight: 400; font-size: 17px; line-height: 1.4; color: var(--text);
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   overflow-x: hidden; -webkit-font-smoothing: antialiased;
 }

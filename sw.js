@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v20';
+const CACHE = 'palestra-v21';
 const ASSETS = [
   './',
   'index.html',
@@ -6,8 +6,8 @@ const ASSETS = [
   'style.css',
   'fonts/barlow-condensed-600.woff2',
   'fonts/barlow-condensed-700.woff2',
-  'fonts/inter-400.woff2',
-  'fonts/inter-600.woff2',
+  'fonts/barlow-400.woff2',
+  'fonts/barlow-600.woff2',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',

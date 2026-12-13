@@ -23,12 +23,12 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - `js/figure/` – omino a scheletro (`skeleton.js`) e disegno SVG animato (`render.js`)
 - `js/data/` – **dati**: `exercises.js` (+ `ex/`), `plans.js` (le schede), `tools.js` (Strumenti), `schema.js` (validatori e stima delle durate)
 - `js/ui/` – schermate (scelta profilo, home, sessione, esercizio, feedback, celebrazione, medaglie, mese, strumenti, impostazioni) + componenti: `icons.js` (icone SVG), `mascot.js` (mascotte TOPINO/ROSPOLA), `dialog.js` (conferme)
-- `fonts/` – Barlow Condensed e Inter (woff2, inclusi per funzionare offline); `js/version.js` – `APP_VERSION`, uguale a `CACHE` di `sw.js` (lo verifica un test)
+- `fonts/` – Barlow Condensed e Barlow (woff2, inclusi per funzionare offline); `js/version.js` – `APP_VERSION`, uguale a `CACHE` di `sw.js` (lo verifica un test)
 - `tests/` – test della logica e dei dati; `tools/` – strumenti di sviluppo (nessun dato)
 
 ## Grafica (stile "palestra premium")
 - Nero profondo (`--bg #0a0a0c`), superfici `--s1/--s2`, linee sottili (`--hair`), angoli ~16px, **nessuna** ombra dura, bordo tratteggiato, gradiente, bagliore o emoji. Un solo colore d'accento per profilo, usato con parsimonia: ottone `#e9a23b` per TOPINO, rosa `#ee5f90` per ROSPOLA (`--accent`, `--on-accent`, `--accent-soft`). Il recupero usa un grigio-azzurro (`--rest`).
-- Font: Barlow Condensed (titoli e numeri) + Inter (testo), in `fonts/` per l'offline. Icone SVG a linea in `js/ui/icons.js`.
+- Font: Barlow Condensed (titoli e numeri) + Barlow (testo), in `fonts/` per l'offline. Icone SVG a linea in `js/ui/icons.js`.
 - Ogni profilo ha un emblema a linea (`js/ui/mascot.js`: topo e rospo, solo contorni, nel colore del profilo): è il tasto per cambiare profilo nella home e l'icona dell'app li mostra insieme (si rigenera con Chrome headless da `mascotSvg`). Niente espressioni, niente fumetto.
 - Livello = anello sottile (`js/ui/ring.js`); medaglie = dischi a contorno col colore del grado (bronzo/argento/oro); lista allenamenti con lettera condensata, divisore e freccia.
 - Barra di navigazione in basso (Home, Mese, Medaglie, Strumenti, Impostazioni), voce attiva con tratto d'accento; sessione ed esercizio a tutto schermo. Transizioni con View Transitions (`navDirection` in `router.js`), ripiego CSS, rispettano "riduci animazioni".
@@ -54,7 +54,7 @@ Contiene screenshot e materiale di riferimento dell'utente (es. screen dal telef
 
 ## Deploy
 Push su `main` → GitHub Pages ripubblica in ~1 minuto. L'utente ha autorizzato il push su `origin main` a ogni parte importante, così la vede sul telefono (mai `--force`).
-**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v20`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
+**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v21`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
 Sul telefono: Chrome → scrivi l'URL `paoloalborno.github.io/app_palestra` nella barra → ⋮ → "Installa app".
 Se compare solo "Aggiungi a schermata Home": si sta usando l'app GitHub / un altro browser / incognito, oppure la pagina del repo invece del sito.
 
