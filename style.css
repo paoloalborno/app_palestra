@@ -456,3 +456,29 @@ details[open] > .fold-body { animation: rise .3s var(--ease) backwards; }
   .ex-row { grid-template-columns: 3.4rem 1fr auto; gap: .6rem; }
   .thumb { width: 3.4rem; height: 2.8rem; }
 }
+
+/* ---------- stemma e collezione */
+.crest { display: block; flex: none; color: var(--accent); }
+.crest svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.crest .newest { color: var(--text); }
+.crest .extra { fill: currentColor; stroke: none; }
+.crest.draw .newest * { stroke-dasharray: 1; animation: trace 1.6s var(--ease) .35s backwards; }
+@keyframes trace { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } }
+.emblem-btn.crest-btn { width: 7rem; height: 7rem; background: none; border: 0; border-radius: 50%; }
+.collect { display: flex; align-items: center; gap: .85rem; padding: .8rem 1rem; background: var(--s1); border: 1px solid var(--hair); border-radius: var(--r-panel); text-align: left; color: inherit; }
+.collect:active { transform: scale(.985); }
+.collect-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.collect .bar { display: block; height: .3rem; margin-top: .15rem; }
+.collect .bar-fill { display: block; }
+.piece { flex: none; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; padding: .45rem; border-radius: 50%; border: 1px solid var(--hair2); color: var(--muted); }
+.piece.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.piece.next { color: var(--text); }
+.piece-svg { display: block; width: 2.2rem; height: 2.2rem; }
+.piece-svg svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pieces { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem .5rem; }
+.piece-cell { display: flex; flex-direction: column; align-items: center; gap: .3rem; text-align: center; margin: 0; }
+.piece-cell figcaption { font-size: .72rem; line-height: 1.2; color: var(--muted); }
+.piece-cell.on figcaption { color: var(--text); }
+.piece-cell:not(.on):not(.next) .piece { opacity: .35; }
+.piece-cell.next .piece { border-color: var(--text); }
+.reveal { display: flex; flex-direction: column; align-items: center; gap: .35rem; animation: rise .5s var(--ease) .5s backwards; }

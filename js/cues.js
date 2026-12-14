@@ -38,11 +38,11 @@ const LEVEL = 0.2;                              // livello di una voce, prima de
 const BELL_PARTIALS = [[1, 1], [2.76, 0.5], [5.4, 0.25]];   // rapporti e guadagni dei parziali della campana
 
 /** Un oscillatore con il suo inviluppo (attacco breve, decadimento esponenziale), collegato a dest. Restituisce la fine. */
-function tone(ctx, dest, { freq, start, dur, peak, attack = 0.01, drop = 0 }) {
+function tone(ctx, dest, { freq, start, dur, peak, attack = 0.01, drop = 0, glide = 0.04 }) {
   const osc = ctx.createOscillator(), env = ctx.createGain();
   osc.type = 'sine';
   osc.frequency.value = freq;
-  if (drop) { osc.frequency.setValueAtTime(freq, start); osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * drop), start + 0.04); }
+  if (drop) { osc.frequency.setValueAtTime(freq, start); osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * drop), start + glide); }
   env.gain.setValueAtTime(0.0001, start);
   env.gain.linearRampToValueAtTime(peak, start + attack);
   env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
@@ -85,6 +85,8 @@ export function scheduleVoices(ctx, destination, voices, startTime) {
       BELL_PARTIALS.forEach(([ratio, pg], i) => {
         end = Math.max(end, tone(ctx, destination, { freq: v.freq * ratio, start, dur: v.dur / (1 + 0.5 * i), peak: g * pg, attack: 0.004 }));
       });
+    } else if (v.kind === 'kick') {
+      end = Math.max(end, tone(ctx, destination, { freq: v.freq, start, dur: v.dur, peak: g, attack: 0.003, drop: 0.32, glide: 0.11 }));
     } else if (v.kind === 'wood') {
       end = Math.max(end, tone(ctx, destination, { freq: v.freq, start, dur: v.dur, peak: g, attack: 0.002, drop: 0.5 }));
       click(ctx, destination, { freq: v.freq * 2, start, peak: g * 0.7 });

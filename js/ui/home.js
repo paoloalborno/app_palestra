@@ -2,7 +2,9 @@ import { h } from './dom.js';
 import { icon } from './icons.js';
 import { ring } from './ring.js';
 import { countUp } from './fx.js';
-import { mascot } from './mascot.js';
+import { crest, pieceThumb } from './crest.js';
+import { TROFEI_SESSIONE } from '../data/collection.js';
+import { collectionState } from '../gamification.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
 import { estimateMinutes } from '../data/schema.js';
@@ -81,6 +83,20 @@ function cycleBlock(profile, ctx, now) {
     canClose && h('button', { class: 'btn primary', onclick: e => { e.stopPropagation(); go(); } }, 'Chiudi il mese'));
 }
 
+/** La collezione in una riga: a che punto si è e cosa sblocca la prossima sessione. */
+function collectionRow(profile, name, ctx) {
+  const s = collectionState(profile.sessions.length, TROFEI_SESSIONE.length);
+  const next = s.next === null ? null : TROFEI_SESSIONE[s.next];
+  const shown = next || TROFEI_SESSIONE[s.newest];
+  return h('button', { class: 'collect', onclick: () => ctx.nav('#/p/' + name + '/medals') },
+    h('span', { class: 'piece' + (next ? ' next' : ' on') }, pieceThumb(shown)),
+    h('span', { class: 'collect-main' },
+      h('span', { class: 'gcol-t' }, next ? 'La prossima sessione sblocca' : 'Collezione completa'),
+      h('span', { class: 'session-title' }, next ? next.name : '+' + s.extra + ' oltre la collezione'),
+      h('span', { class: 'bar' }, h('span', { class: 'bar-fill', style: 'width:' + Math.round((s.unlocked / TROFEI_SESSIONE.length) * 100) + '%' }))),
+    h('span', { class: 'chip' }, s.unlocked + ' / ' + TROFEI_SESSIONE.length));
+}
+
 /** Livello, settimana e mese in un solo pannello, separati da linee sottili. */
 function progressPanel(profile, ctx, now) {
   const framed = unlockedAt(levelForXp(profile.xp).level).some(u => u.kind === 'frame' && u.id === 'oro');
@@ -116,8 +132,9 @@ export function mount(root, ctx) {
   root.replaceChildren(h('div', { class: 'screen' },
     h('header', { class: 'home-top' },
       h('div', {}, h('div', { class: 'small' }, greeting(now)), h('h1', {}, name)),
-      h('button', { class: 'emblem-btn', 'aria-label': 'Cambia profilo', onclick: () => ctx.nav('#/?change=1') }, mascot(name, { size: 34 }))),
+      h('button', { class: 'emblem-btn crest-btn', 'aria-label': 'Cambia profilo', onclick: () => ctx.nav('#/?change=1') }, crest(name, profile.sessions.length, { size: 112, draw: true }))),
     h('p', { class: 'lede' }, coachLine(profile, next, ip, now)),
+    collectionRow(profile, name, ctx),
     ip && h('div', { class: 'resume' },
       h('button', { class: 'resume-main', onclick: () => ctx.nav('#/p/' + name + '/s/' + ip.sessionType) },
         h('span', { class: 'pulse' }), 'Riprendi la sessione ' + ip.sessionType + ' · ' + ip.doneIds.length + (ip.doneIds.length === 1 ? ' esercizio fatto' : ' esercizi fatti')),

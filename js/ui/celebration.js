@@ -3,8 +3,9 @@ import { h } from './dom.js';
 import { launchConfetti } from './confetti.js';
 import { medalIcon, tierDot, TIER_LABEL } from './medals.js';
 import { icon } from './icons.js';
-import { mascot } from './mascot.js';
-import { MEDALS, UNLOCKS, levelForXp, titleForLevel, cycleProgress } from '../gamification.js';
+import { crest } from './crest.js';
+import { TROFEI_SESSIONE } from '../data/collection.js';
+import { MEDALS, UNLOCKS, levelForXp, titleForLevel, cycleProgress, collectionState } from '../gamification.js';
 
 /** r = {name, sid, gained, medals:[{id,tier}], levelBefore, levelAfter, durationSec} */
 export function mount(root, ctx, r) {
@@ -14,10 +15,14 @@ export function mount(root, ctx, r) {
   const unlocked = UNLOCKS.filter(u => u.level > r.levelBefore && u.level <= r.levelAfter);
   const cycle = profile.cycles.find(c => !c.closedAt);
   const minutes = Math.max(1, Math.round(r.durationSec / 60));
+  const col = collectionState(profile.sessions.length, TROFEI_SESSIONE.length);
   const stop = launchConfetti();
   root.replaceChildren(h('div', { class: 'screen celebration' },
-    h('div', { class: 'party' }, mascot(r.name, { size: 84, cls: 'jump' })),
     h('h1', {}, 'Sessione completata!'),
+    h('div', { class: 'party' }, crest(r.name, profile.sessions.length, { size: 232, draw: true })),
+    h('div', { class: 'reveal' },
+      h('span', { class: 'chip bells' }, icon('gift', { size: 14, stroke: 2.4 }), col.extra ? 'Collezione completa' : 'Nuovo pezzo ' + col.unlocked + ' / ' + TROFEI_SESSIONE.length),
+      h('div', { class: 'big' }, col.extra ? 'Un punto in più sullo stemma' : TROFEI_SESSIONE[col.newest].name)),
     h('div', { class: 'xp-gain' }, '+' + r.gained + ' XP'),
     h('div', { class: 'card' },
       h('div', { class: 'ph' }, h('h2', {}, up ? 'Livello ' + lv.level + '!' : 'Livello ' + lv.level), h('span', { class: 'title' }, titleForLevel(r.name, lv.level))),

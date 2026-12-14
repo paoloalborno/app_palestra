@@ -206,7 +206,7 @@ function listScreen(root, ctx, name, session) {
   const open = id => ctx.nav('#/p/' + name + '/e/' + id + '?from=' + session.id);
   const start = async () => {
     if (other && !(await ask({ title: 'C\'è già la sessione ' + other.sessionType + ' a metà', text: 'Se inizi la ' + session.id + ' quella a metà viene azzerata.', ok: 'Inizia la ' + session.id }))) return;
-    ctx.cues.unlock(); ctx.cues.wake();
+    ctx.cues.unlock().then(() => ctx.cues.play('start')); ctx.cues.wake();
     if (other) ctx.store.updateProfile(name, discardSession);
     if (!ip) {
       const startedAt = new Date().toISOString();

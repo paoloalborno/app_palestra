@@ -91,3 +91,8 @@ Da fare / non verificato sul telefono reale: aspetto dell'icona maskable su Andr
 - Rimandato: sagoma del corpo con i muscoli allenati in ogni sessione (opzione 3, non scelta per ora).
 - **Non verificato sul telefono reale:** resa delle figurine e degli effetti.
 - GitHub Pages: il run 49158729303 risulta ancora in coda e non si lascia annullare né eliminare; se un push non arriva, `gh api -X POST repos/paoloalborno/app_palestra/pages/builds`.
+
+## Aggiornamento v31–v32 (2026-12-14)
+- Mese: obiettivo personale preimpostato per profilo e premio a tendina (`js/data/goals.js`).
+- Collezione di 24 pezzi per lo stemma, uno per sessione (home, fine sessione, Medaglie); oltre i 24 un puntino per sessione.
+- Suoni di inizio più trascinanti (voce `kick`, jingle `start` su "Inizia sessione"). **Da ascoltare sul telefono.**

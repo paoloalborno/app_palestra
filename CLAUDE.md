@@ -38,6 +38,7 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - **Meno testo, più grafica** (richiesta dell'utente): dove una schermata ha troppo testo usare icone o elementi grafici nello stile; le spiegazioni si piegano (`<details>`), le avvertenze di salute e sicurezza restano visibili. Effetti solo leggeri (ingresso in sequenza, barre e anelli che si riempiono), spenti con "riduci animazioni".
 
 ## Regole da non rompere
+- **Collezione:** ogni sessione completata sblocca un pezzo dello stemma (`js/data/collection.js`, disegnato da `js/ui/crest.js`). Si calcola da `sessions.length`, non si salva nulla: non riordinare né togliere pezzi già pubblicati, solo aggiungerne in fondo.
 - **Una sessione settimanale conta solo se lanciata con "Inizia sessione"** e viene salvata per intero alla fine; "Ricomincia da zero" (`discardSession`) annulla XP e serie fatti dentro. Gli esercizi fatti da soli non contano per la settimana.
 - **I dati dell'utente non si toccano negli aggiornamenti.** Al primo avvio di ogni versione l'app copia i dati in `palestra.preupdate` (`protectOnUpdate`) e chiede `storage.persist()`. Stanno solo in `localStorage`: il service worker non li tocca. Se cambia la forma dei dati: aggiungere i campi nuovi a `defaultProfile` (`migrate` li completa) o una migrazione per salto di `version`, con test (`tests/persistence.test.js`).
   - Nel profilo ci sono anche `measures` (peso/vita inseriti dall'utente nella tab Obiettivo, solo sul telefono, **mai nel repo**) e nelle impostazioni `volume` (0–100, default 80): i vecchi dati senza questi campi vengono completati e i valori rotti scartati (test in `tests/persistence.test.js`).
@@ -57,7 +58,7 @@ Contiene screenshot e materiale di riferimento dell'utente (es. screen dal telef
 
 ## Deploy
 Push su `main` → GitHub Pages ripubblica in ~1 minuto. L'utente ha autorizzato il push su `origin main` a ogni parte importante, così la vede sul telefono (mai `--force`).
-**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v31`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
+**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v32`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
 Sul telefono: Chrome → scrivi l'URL `paoloalborno.github.io/app_palestra` nella barra → ⋮ → "Installa app".
 Se compare solo "Aggiungi a schermata Home": si sta usando l'app GitHub / un altro browser / incognito, oppure la pagina del repo invece del sito.
 

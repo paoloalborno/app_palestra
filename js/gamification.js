@@ -124,6 +124,12 @@ export function evaluateMedals(p, allMainIds, now) {
   return { profile: q, newMedals };
 }
 
+/** Un pezzo della collezione per ogni sessione completata: quanti sbloccati, l'ultimo, il prossimo (indici) e le sessioni oltre la fine. */
+export function collectionState(sessions, total) {
+  const unlocked = Math.min(sessions, total);
+  return { unlocked, newest: unlocked > 0 ? unlocked - 1 : null, next: unlocked < total ? unlocked : null, extra: Math.max(0, sessions - total) };
+}
+
 /** Quanto manca a una medaglia: {value, target} verso il prossimo grado (o 1/1 se si fa in un colpo solo). */
 export function medalProgress(p, m, allMainIds, now) {
   /** Il grado già preso non si perde: si punta sempre a quello dopo, anche se il conteggio riparte. */

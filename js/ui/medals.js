@@ -3,6 +3,8 @@ import { h } from './dom.js';
 import { MEDALS, UNLOCKS, levelForXp, medalProgress } from '../gamification.js';
 import { icon } from './icons.js';
 import { mainIds } from './session.js';
+import { pieceThumb } from './crest.js';
+import { TROFEI_SESSIONE } from '../data/collection.js';
 
 export const TIER_LABEL = { bronze: 'Bronzo', silver: 'Argento', gold: 'Oro' };
 const TIER_COLOR = { bronze: '#c0804f', silver: '#c3c9d6', gold: '#e0b04e' };
@@ -63,6 +65,14 @@ export function mount(root, ctx) {
   root.replaceChildren(h('div', { class: 'screen' },
     h('div', { class: 'page-title' }, h('h1', {}, 'Medaglie'), h('p', { class: 'sub' }, have + ' di ' + MEDALS.length + ' conquistate')),
     h('div', { class: 'medal-grid' }, ...MEDALS.map(medal)),
+    h('div', { class: 'ph section' }, h('h2', {}, 'Collezione'), h('span', { class: 'chip' }, Math.min(profile.sessions.length, TROFEI_SESSIONE.length) + ' / ' + TROFEI_SESSIONE.length)),
+    h('p', { class: 'small with-ico' }, icon('gift', { size: 18 }), 'Un pezzo nuovo a ogni sessione completata.'),
+    h('div', { class: 'pieces' }, ...TROFEI_SESSIONE.map((t, i) => {
+      const open = i < profile.sessions.length;
+      return h('figure', { class: 'piece-cell' + (open ? ' on' : i === profile.sessions.length ? ' next' : '') },
+        h('span', { class: 'piece' + (open ? ' on' : '') }, pieceThumb(t)),
+        h('figcaption', {}, t.name));
+    })),
     h('h2', { class: 'section' }, 'Premi per livello'),
     profile.theme && h('button', { class: 'btn', onclick: () => setTheme(null) }, 'Tema base'),
     ...UNLOCKS.map(unlock)));
