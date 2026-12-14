@@ -16,6 +16,12 @@ test('medalProgress: costanza punta al prossimo grado e si ferma all\'oro', () =
   assert.deepEqual(prog('sessions', n(5)), { value: 5, target: 10 });
   assert.deepEqual(prog('sessions', n(30)), { value: 25, target: 25 });
 });
+test('medalProgress: con un grado già preso si punta al successivo, anche se la serie riparte', () => {
+  const held = (tier, streak) => ({ medals: { streak: { tier, at: now.toISOString() } }, weekly: { streak, shields: 0, lastCountedWeek: null } });
+  assert.deepEqual(prog('streak', held('bronze', 0)), { value: 0, target: 4 });
+  assert.deepEqual(prog('streak', held('silver', 1)), { value: 1, target: 8 });
+  assert.deepEqual(prog('streak', held('gold', 0)), { value: 8, target: 8 });
+});
 test('medalProgress: serie di fuoco, prima sessione, settimana perfetta', () => {
   assert.deepEqual(prog('streak', { weekly: { streak: 3, shields: 0, lastCountedWeek: null } }), { value: 3, target: 4 });
   assert.deepEqual(prog('first-session', {}), { value: 0, target: 1 });

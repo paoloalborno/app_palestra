@@ -84,3 +84,10 @@ Da fare / non verificato sul telefono reale: aspetto dell'icona maskable su Andr
 - Dati nuovi: `profile.measures`, `settings.volume` (con migrazione e test). Documento di progetto: `docs/superpowers/specs/2026-12-13-audio-dettagli-armonia-design.md`.
 - **Non verificato sul telefono reale:** ascolto dei suoni e volume, caricamento font offline, transizioni su Chrome Android. Neon/ROSPOLA controllati solo a campione.
 - Da fare eventualmente: `figure.html` ha ancora il vecchio stile scuro; l'emoji nel messaggio "settimana di pausa" va tolta per coerenza con "niente emoji".
+
+## Aggiornamento v29–v30 (2026-12-14) – meno testo, più grafica
+- Sessione con figurine ferme e barra delle parti; Obiettivo con barra della zona attesa e righe che si aprono; Mese con anello e pallini; Medaglie con "quanto manca"; Strumenti a tessere; effetti leggeri spenti con "riduci animazioni". Nota di progetto: `docs/superpowers/specs/2026-12-14-grafica-icone-design.md`.
+- L'emoji del messaggio "settimana di pausa" è stata tolta.
+- Rimandato: sagoma del corpo con i muscoli allenati in ogni sessione (opzione 3, non scelta per ora).
+- **Non verificato sul telefono reale:** resa delle figurine e degli effetti.
+- GitHub Pages: il run 49158729303 risulta ancora in coda e non si lascia annullare né eliminare; se un push non arriva, `gh api -X POST repos/paoloalborno/app_palestra/pages/builds`.

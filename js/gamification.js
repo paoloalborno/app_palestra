@@ -126,7 +126,11 @@ export function evaluateMedals(p, allMainIds, now) {
 
 /** Quanto manca a una medaglia: {value, target} verso il prossimo grado (o 1/1 se si fa in un colpo solo). */
 export function medalProgress(p, m, allMainIds, now) {
-  const step = (value, steps) => {
+  /** Il grado già preso non si perde: si punta sempre a quello dopo, anche se il conteggio riparte. */
+  const step = (value, all) => {
+    const held = ['bronze', 'silver', 'gold'].indexOf(p.medals[m.id]?.tier);
+    if (held === all.length - 1) return { value: all[held], target: all[held] };
+    const steps = all.slice(held + 1);
     const target = steps.find(t => value < t) ?? steps[steps.length - 1];
     return { value: Math.min(value, target), target };
   };
