@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES, themesUnlocked, themesJustUnlocked } from '../js/season.js';
+import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES, themesUnlocked, themesJustUnlocked, TREE_GOAL, treeStatus } from '../js/season.js';
 
 const d = (y, m, g, h = 12, min = 0) => new Date(y, m - 1, g, h, min);
 const s = (...dates) => dates.map(x => ({ at: x.toISOString() }));
@@ -30,4 +30,10 @@ test('temi delle feste: due traguardi raggiungibili, e si annunciano una volta s
   assert.deepEqual(themesJustUnlocked(five).map(t => t.id), ['natale']);
   assert.deepEqual(themesJustUnlocked(five.slice(0, 3)), []);
   assert.deepEqual(themesJustUnlocked([]), []);
+});
+test('l\'albero è completo a 8 addobbi: un traguardo raggiungibile entro il 6 gennaio', () => {
+  assert.equal(TREE_GOAL, 8);
+  assert.deepEqual(treeStatus(5), { done: 5, goal: 8, complete: false });
+  assert.deepEqual(treeStatus(8), { done: 8, goal: 8, complete: true });
+  assert.deepEqual(treeStatus(11), { done: 8, goal: 8, complete: true });
 });

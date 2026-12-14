@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 import { crest } from './crest.js';
 import { TROFEI_SESSIONE } from '../data/collection.js';
 import { XMAS_STICKERS } from '../data/natale.js';
-import { inXmas, xmasCount, themesJustUnlocked } from '../season.js';
+import { inXmas, xmasCount, themesJustUnlocked, treeStatus } from '../season.js';
 import { sticker, tree } from './xmas.js';
 import { MEDALS, UNLOCKS, levelForXp, titleForLevel, cycleProgress, collectionState } from '../gamification.js';
 
@@ -36,7 +36,7 @@ export function mount(root, ctx, r) {
     h('div', { class: 'party' }, xmas ? tree(count, { width: 300, draw: true }) : crest(r.name, profile.sessions.length, { size: 232, draw: true })),
     xmas ? h('div', { class: 'reveal' },
       added && sticker(added.id, 96),
-      h('span', { class: 'chip bells' }, icon('gift', { size: 14, stroke: 2.4 }), added ? 'Nuovo addobbo ' + count + ' / ' + XMAS_STICKERS.length : 'Albero completo'),
+      h('span', { class: 'chip bells' }, icon('gift', { size: 14, stroke: 2.4 }), !added ? 'Albero completo' : count < treeStatus(count).goal ? 'Nuovo addobbo ' + count + ' / ' + treeStatus(count).goal : count === treeStatus(count).goal ? 'Albero completo!' : 'Addobbo extra'),
       h('div', { class: 'big' }, added ? added.name : 'Buone feste!'))
     : h('div', { class: 'reveal' },
       h('span', { class: 'chip bells' }, icon('gift', { size: 14, stroke: 2.4 }), col.extra ? 'Collezione completa' : 'Nuovo pezzo ' + col.unlocked + ' / ' + TROFEI_SESSIONE.length),

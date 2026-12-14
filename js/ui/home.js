@@ -5,7 +5,7 @@ import { countUp } from './fx.js';
 import { crest, pieceThumb } from './crest.js';
 import { TROFEI_SESSIONE } from '../data/collection.js';
 import { XMAS_STICKERS } from '../data/natale.js';
-import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES } from '../season.js';
+import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES, treeStatus } from '../season.js';
 import { tree } from './xmas.js';
 import { collectionState } from '../gamification.js';
 import { PLANS } from '../data/plans.js';
@@ -103,7 +103,8 @@ function collectionRow(profile, name, ctx) {
 /** A Natale la riga della collezione mostra l'albero: cosa appende la prossima sessione e quanto manca al prossimo tema. */
 function treeRow(profile, name, ctx, now) {
   const count = xmasCount(profile.sessions, now);
-  const next = XMAS_STICKERS[count];
+  const { done, goal, complete } = treeStatus(count);
+  const next = complete ? null : XMAS_STICKERS[count];
   const theme = SEASON_THEMES.find(t => bestXmasCount(profile.sessions) < t.need);
   const missing = theme && theme.need - count;
   return h('button', { class: 'collect xmas', onclick: () => ctx.nav('#/p/' + name + '/medals') },
@@ -111,9 +112,9 @@ function treeRow(profile, name, ctx, now) {
     h('span', { class: 'collect-main' },
       h('span', { class: 'gcol-t' }, next ? 'La prossima sessione appende' : 'Albero completo'),
       h('span', { class: 'session-title' }, next ? next.name : 'Buone feste!'),
-      theme && h('span', { class: 'small' }, theme.name + ': ancora ' + missing),
-      h('span', { class: 'bar' }, h('span', { class: 'bar-fill', style: 'width:' + Math.round((Math.min(count, XMAS_STICKERS.length) / XMAS_STICKERS.length) * 100) + '%' }))),
-    h('span', { class: 'chip' }, Math.min(count, XMAS_STICKERS.length) + ' / ' + XMAS_STICKERS.length));
+      theme && h('span', { class: 'small' }, theme.name + ': ancora ' + missing + (missing === 1 ? ' sessione' : ' sessioni')),
+      h('span', { class: 'bar' }, h('span', { class: 'bar-fill', style: 'width:' + Math.round((done / goal) * 100) + '%' }))),
+    h('span', { class: 'chip' }, done + ' / ' + goal));
 }
 
 /** Livello, settimana e mese in un solo pannello, separati da linee sottili. */

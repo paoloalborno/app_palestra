@@ -5,8 +5,8 @@ import { icon } from './icons.js';
 import { mainIds } from './session.js';
 import { pieceThumb } from './crest.js';
 import { TROFEI_SESSIONE } from '../data/collection.js';
-import { MEDAL_ART, XMAS_STICKERS } from '../data/natale.js';
-import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES } from '../season.js';
+import { MEDAL_ART } from '../data/natale.js';
+import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES, treeStatus } from '../season.js';
 import { sticker, tree, album } from './xmas.js';
 
 export const TIER_LABEL = { bronze: 'Bronzo', silver: 'Argento', gold: 'Oro' };
@@ -100,9 +100,9 @@ export function mount(root, ctx) {
 
   root.replaceChildren(h('div', { class: 'screen' },
     h('div', { class: 'page-title' }, h('h1', {}, xmas ? 'Premi di Natale' : 'Medaglie'), h('p', { class: 'sub' }, have + ' di ' + MEDALS.length + ' medaglie conquistate')),
-    xmas && head('Il tuo albero', Math.min(count, XMAS_STICKERS.length) + ' / ' + XMAS_STICKERS.length),
+    xmas && head('Il tuo albero', treeStatus(count).done + ' / ' + treeStatus(count).goal),
     xmas && h('div', { class: 'tree-panel' }, tree(count)),
-    xmas && h('p', { class: 'small with-ico' }, icon('gift', { size: 18 }), 'Fino al 6 gennaio ogni sessione completata appende un addobbo.'),
+    xmas && h('p', { class: 'small with-ico' }, icon('gift', { size: 18 }), 'Fino al 6 gennaio ogni sessione appende un addobbo. Con 8 l\'albero è completo, poi arrivano gli extra.'),
     xmas && album(count),
     xmas && head('Medaglie', have + ' / ' + MEDALS.length),
     h('div', { class: 'medal-grid' }, ...MEDALS.map(medal)),

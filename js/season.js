@@ -5,6 +5,10 @@ export const SEASON_THEMES = [
   { id: 'natale', name: 'Tema Natale', need: 5 },
 ];
 
+/** Addobbi per l'albero completo (8 sessioni, come un mese di allenamento). Quelli dopo si appendono come extra. */
+export const TREE_GOAL = 8;
+export const treeStatus = count => ({ done: Math.min(count, TREE_GOAL), goal: TREE_GOAL, complete: count >= TREE_GOAL });
+
 /** Cambiando solo questa funzione si cambia il periodo in cui i premi sono natalizi. */
 export function inXmas(d) {
   return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
