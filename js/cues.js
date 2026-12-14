@@ -87,6 +87,7 @@ export function scheduleVoices(ctx, destination, voices, startTime) {
       });
     } else if (v.kind === 'kick') {
       end = Math.max(end, tone(ctx, destination, { freq: v.freq, start, dur: v.dur, peak: g, attack: 0.003, drop: 0.32, glide: 0.11 }));
+      click(ctx, destination, { freq: 2500, start, peak: g * 0.8 });   // l'attacco che si sente anche dall'altoparlantino del telefono
     } else if (v.kind === 'wood') {
       end = Math.max(end, tone(ctx, destination, { freq: v.freq, start, dur: v.dur, peak: g, attack: 0.002, drop: 0.5 }));
       click(ctx, destination, { freq: v.freq * 2, start, peak: g * 0.7 });

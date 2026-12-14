@@ -58,7 +58,7 @@ Contiene screenshot e materiale di riferimento dell'utente (es. screen dal telef
 
 ## Deploy
 Push su `main` → GitHub Pages ripubblica in ~1 minuto. L'utente ha autorizzato il push su `origin main` a ogni parte importante, così la vede sul telefono (mai `--force`).
-**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v32`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
+**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v33`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
 Sul telefono: Chrome → scrivi l'URL `paoloalborno.github.io/app_palestra` nella barra → ⋮ → "Installa app".
 Se compare solo "Aggiungi a schermata Home": si sta usando l'app GitHub / un altro browser / incognito, oppure la pagina del repo invece del sito.
 

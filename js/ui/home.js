@@ -92,7 +92,7 @@ function collectionRow(profile, name, ctx) {
     h('span', { class: 'piece' + (next ? ' next' : ' on') }, pieceThumb(shown)),
     h('span', { class: 'collect-main' },
       h('span', { class: 'gcol-t' }, next ? 'La prossima sessione sblocca' : 'Collezione completa'),
-      h('span', { class: 'session-title' }, next ? next.name : '+' + s.extra + ' oltre la collezione'),
+      h('span', { class: 'session-title' }, next ? next.name : s.extra ? '+' + s.extra + ' oltre lo stemma' : 'Stemma completo'),
       h('span', { class: 'bar' }, h('span', { class: 'bar-fill', style: 'width:' + Math.round((s.unlocked / TROFEI_SESSIONE.length) * 100) + '%' }))),
     h('span', { class: 'chip' }, s.unlocked + ' / ' + TROFEI_SESSIONE.length));
 }
