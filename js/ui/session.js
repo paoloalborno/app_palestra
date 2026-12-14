@@ -2,7 +2,9 @@
 import { h } from './dom.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
-import { estimateMinutes } from '../data/schema.js';
+import { estimateMinutes, partMinutes } from '../data/schema.js';
+import { createFigure } from '../figure/render.js';
+import { stepFor } from '../progression.js';
 import { awardSession, evaluateMedals, levelForXp } from '../gamification.js';
 import { mount as mountCelebration } from './celebration.js';
 import { discardSession, sessionSnapshot } from '../storage.js';
@@ -164,10 +166,43 @@ function swapScreen(root, ctx, name, session, ip) {
     } }, 'Pronto')));
 }
 
+const PART_ICON = { warmup: 'flame', first: 'bolt', second: 'bolt', cooldown: 'heart' };
+
+/** Figurina ferma dell'esercizio (nella variante in uso), senza frecce né guide. */
+function thumb(profile, ex, p, accent) {
+  const variant = ex.variants.length ? ex.variants[Math.min(stepFor(profile, ex, p).variant, ex.variants.length - 1)] : null;
+  const box = h('span', { class: 'thumb', 'aria-hidden': 'true' });
+  createFigure(box, { ...((variant && variant.figure) || ex.figure), arrows: [], guides: [] }, { accent });
+  return box;
+}
+
+/** Stringe l'inquadratura delle figurine attorno al corpo (senza suolo né ombra): si può solo quando sono in pagina. */
+function cropThumbs(root) {
+  for (const svg of root.querySelectorAll('.thumb svg')) {
+    svg.querySelectorAll(':scope > line, :scope > rect, :scope > g[opacity="0.2"]').forEach(e => e.remove());
+    const b = svg.getBBox();
+    if (!b.width || !b.height) continue;
+    const pad = 9;
+    svg.setAttribute('viewBox', [b.x - pad, b.y - pad, b.width + 2 * pad, b.height + 2 * pad].map(n => n.toFixed(1)).join(' '));
+  }
+}
+
+/** L'ora divisa nelle sue parti, in proporzione alla durata. */
+function timeline(session) {
+  return h('div', { class: 'timeline' }, ...BLOCK_ORDER.map(b => {
+    const min = partMinutes(session.blocks[b], BY_ID);
+    const bells = b === session.dumbbellPart;
+    return h('div', { class: 'tl' + (bells ? ' bells' : ''), style: 'flex-grow:' + Math.max(8, min), 'aria-label': PART_LABEL[b] + ', ' + min + ' minuti' + (bells ? ', con manubri' : '') },
+      h('span', { class: 'tl-bar' }),
+      h('span', { class: 'tl-t' }, icon(bells ? 'dumbbell' : PART_ICON[b], { size: 14, stroke: 2.2 }), min + "'"));
+  }));
+}
+
 function listScreen(root, ctx, name, session) {
   const prof = ctx.store.getState().profiles[name];
   const ip = prof.inProgress && prof.inProgress.sessionType === session.id ? prof.inProgress : null;
   const other = prof.inProgress && !ip ? prof.inProgress : null;
+  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#e9a23b';
   const open = id => ctx.nav('#/p/' + name + '/e/' + id + '?from=' + session.id);
   const start = async () => {
     if (other && !(await ask({ title: 'C\'è già la sessione ' + other.sessionType + ' a metà', text: 'Se inizi la ' + session.id + ' quella a metà viene azzerata.', ok: 'Inizia la ' + session.id }))) return;
@@ -183,12 +218,13 @@ function listScreen(root, ctx, name, session) {
     const withBells = b === session.dumbbellPart;
     const bellsChip = b === 'first' || b === 'second' ? h('span', { class: 'chip' + (withBells ? ' bells' : '') }, withBells ? icon('dumbbell', { size: 14, stroke: 2.6 }) : null, withBells ? 'Con manubri' : 'Senza manubri') : null;
     return h('section', { class: 'card block' },
-      h('div', { class: 'block-label' }, h('h2', {}, PART_LABEL[b]), bellsChip),
+      h('div', { class: 'block-label' }, h('h2', {}, icon(PART_ICON[b], { size: 20 }), PART_LABEL[b]), bellsChip),
       ...session.blocks[b].map(p => {
         const ex = BY_ID[p.exerciseId];
         const state = ip && ip.doneIds.includes(p.exerciseId) ? 'done' : ip && ip.skippedIds.includes(p.exerciseId) ? 'skipped' : '';
         return h('button', { class: 'ex-row ' + state, 'data-ex': p.exerciseId, onclick: () => open(p.exerciseId) },
-          h('span', { class: 'check' }, state === 'done' ? icon('check', { size: 14, stroke: 3.4 }) : state === 'skipped' ? icon('minus', { size: 14, stroke: 3 }) : null),
+          h('span', { class: 'thumb-wrap' }, thumb(prof, ex, p, accent),
+            state && h('span', { class: 'check' }, state === 'done' ? icon('check', { size: 12, stroke: 3.4 }) : icon('minus', { size: 12, stroke: 3 }))),
           h('span', { class: 'ex-name' }, ex.name),
           h('span', { class: 'ex-meta' },
             h('span', { class: 'ex-rx' }, prescriptionText(ex, p)),
@@ -203,12 +239,13 @@ function listScreen(root, ctx, name, session) {
       h('h1', {}, 'Sessione ' + session.id),
       h('p', { class: 'sub' }, session.title),
       h('div', { class: 'row' },
-        h('span', { class: 'chip' }, icon('clock', { size: 14, stroke: 2.6 }), '≈ ' + estimateMinutes(session, BY_ID) + ' min'),
-        h('span', { class: 'chip' }, icon('dumbbell', { size: 14, stroke: 2.6 }), 'Manubri nella ' + (session.dumbbellPart === 'first' ? '1ª' : '2ª') + ' parte'))),
+        h('span', { class: 'chip' }, icon('clock', { size: 14, stroke: 2.6 }), '≈ ' + estimateMinutes(session, BY_ID) + ' min'))),
     h('button', { class: 'btn primary start', onclick: start }, icon('play', { size: 22 }), ip ? 'Riprendi sessione' : 'Inizia sessione'),
-    h('p', { class: 'small' }, 'Tocca un esercizio per farlo da solo: conta per gli XP, non per la sessione della settimana.'),
+    timeline(session),
+    h('p', { class: 'small with-ico' }, icon('info', { size: 18 }), 'Un esercizio da solo dà XP, ma non vale come sessione.'),
     ip && h('button', { class: 'btn', id: 'restart', onclick: async () => { if (await restartSession(ctx, name)) mount(root, ctx); } }, 'Ricomincia da zero'),
     ...BLOCK_ORDER.map(block)));
+  cropThumbs(root);
 }
 
 export function mount(root, ctx) {

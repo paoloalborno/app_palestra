@@ -66,6 +66,14 @@ export function judge(row, value, ready) {
   return 'inLinea';
 }
 
+/** Posizioni (0–100 %) sulla barra di un intervallo atteso: la zona va da from a to; at è il risultato (null se manca), fermo ai bordi se esce dalla scala. */
+export function rangeGeometry(low, high, value) {
+  const pad = Math.max(high - low, 1);
+  const min = low - pad, span = high + pad - min;
+  const pct = v => Math.round(Math.min(100, Math.max(0, ((v - min) / span) * 100)) * 10) / 10;
+  return { from: pct(low), to: pct(high), at: num(value) ? pct(value) : null };
+}
+
 /** Legge un numero digitato (virgola ammessa). null se vuoto, non numerico o fuori scala (peso 20–300 kg, vita 30–250 cm). */
 export function parseMeasure(text, kind) {
   const t = String(text ?? '').trim().replace(',', '.');

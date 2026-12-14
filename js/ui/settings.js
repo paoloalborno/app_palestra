@@ -2,6 +2,8 @@
 import { h } from './dom.js';
 import { exportJson, importJson, restorePrev, restorePreUpdate } from '../storage.js';
 import { toISODate } from '../time.js';
+import { icon } from './icons.js';
+import { fold } from './fx.js';
 
 /** Scarica un file di testo (un backup). */
 function download(filename, text) {
@@ -73,13 +75,14 @@ export function mount(root, ctx) {
   root.replaceChildren(h('div', { class: 'screen' },
     h('div', { class: 'page-title' }, h('h1', {}, 'Impostazioni')),
     h('section', { class: 'panel rows' },
-      h('label', { class: 'row-item switch' }, h('span', {}, 'Suoni e vibrazione'), sound),
-      h('label', { class: 'row-item' }, h('span', {}, 'Volume dei suoni'), vol)),
+      h('label', { class: 'row-item switch' }, h('span', { class: 'field-t' }, icon('volume', { size: 20 }), 'Suoni e vibrazione'), sound),
+      h('label', { class: 'row-item' }, h('span', { class: 'field-t' }, icon('sliders', { size: 20 }), 'Volume'), vol)),
     h('div', { class: 'card' },
       h('h2', {}, 'Backup dei dati'),
-      h('p', { class: 'small' }, 'I progressi stanno solo su questo telefono. Esporta un file prima di cambiare telefono o cancellare i dati del browser.'),
-      h('button', { class: 'btn', id: 'export', onclick: () => { download('palestra-backup-' + toISODate(new Date()) + '.json', exportJson(ctx.store.getState())); say('Backup scaricato.'); } }, 'Esporta backup'),
-      h('button', { class: 'btn', id: 'import', onclick: () => file.click() }, 'Importa backup'), file,
+      h('p', { class: 'small with-ico' }, icon('lock', { size: 16 }), 'I progressi stanno solo su questo telefono.'),
+      fold('info', 'Quando esportare', h('p', {}, 'Esporta un file prima di cambiare telefono o cancellare i dati del browser.')),
+      h('button', { class: 'btn', id: 'export', onclick: () => { download('palestra-backup-' + toISODate(new Date()) + '.json', exportJson(ctx.store.getState())); say('Backup scaricato.'); } }, icon('download', { size: 18 }), ' Esporta backup'),
+      h('button', { class: 'btn', id: 'import', onclick: () => file.click() }, icon('upload', { size: 18 }), ' Importa backup'), file,
       restore, restorePre,
       message),
     h('button', { class: 'btn', onclick: () => ctx.nav('#/?change=1') }, 'Cambia profilo'),

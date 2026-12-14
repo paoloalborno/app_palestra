@@ -22,7 +22,7 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - `js/time.js` (settimana lun–dom, ciclo di 4 settimane), `progression.js`, `gamification.js`, `player.js` (timer calcolato dall'orologio), `cues.js` (suoni, vibrazione, schermo acceso) Inoltre `goals.js` (calorie stimate, confronto atteso/misurato), `measures.js` (misure di peso e vita), `details.js` (celle dei dettagli di un esercizio), `sounds.js` (le voci dei suoni).
 - `js/figure/` – omino a scheletro (`skeleton.js`) e disegno SVG animato (`render.js`)
 - `js/data/` – **dati**: `exercises.js` (+ `ex/`), `plans.js` (le schede), `tools.js` (Strumenti), `schema.js` (validatori e stima delle durate) `goals.js` = intervalli attesi in 4 settimane per profilo (tab Obiettivo).
-- `js/ui/` – schermate (scelta profilo, home, sessione, esercizio, feedback, celebrazione, medaglie, mese, obiettivo (`goal.js`), strumenti, impostazioni) + componenti: `icons.js` (icone SVG), `mascot.js` (mascotte TOPINO/ROSPOLA), `dialog.js` (conferme) `stats.js` (pannelli numerici dei dettagli).
+- `js/ui/` – schermate (scelta profilo, home, sessione, esercizio, feedback, celebrazione, medaglie, mese, obiettivo (`goal.js`), strumenti, impostazioni) + componenti: `icons.js` (icone SVG), `mascot.js` (mascotte TOPINO/ROSPOLA), `dialog.js` (conferme) `stats.js` (pannelli numerici dei dettagli), `fx.js` (conta-numeri, barra "zona attesa", righe e tessere a scomparsa).
 - `fonts/` – Barlow Condensed e Atkinson Hyperlegible (woff2, inclusi per funzionare offline); `js/version.js` – `APP_VERSION`, uguale a `CACHE` di `sw.js` (lo verifica un test) Font: Barlow Condensed (titoli e numeri) e Atkinson Hyperlegible (testo, per la leggibilità).
 - `tests/` – test della logica e dei dati; `tools/` – strumenti di sviluppo (nessun dato)
 
@@ -34,6 +34,8 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - Barra di navigazione in basso (Home, Mese, Obiettivo, Medaglie, Strumenti, Opzioni), voce attiva con tratto d'accento; sessione ed esercizio a tutto schermo. Transizioni con View Transitions (`navDirection` in `router.js`), ripiego CSS, rispettano "riduci animazioni".
 - Esercizio: barra del tempo totale che scende a 0 (`player.progress()`); timer enorme in condensato; il recupero cambia colore della barra e della didascalia.
 - L'utente ha detto prima "troppo da app AI" e poi "troppo cartoonoso, più da palestra premium": niente mascotte con facce, niente colori pastello, niente schede tutte uguali con ombra dura.
+
+- **Meno testo, più grafica** (richiesta dell'utente): dove una schermata ha troppo testo usare icone o elementi grafici nello stile; le spiegazioni si piegano (`<details>`), le avvertenze di salute e sicurezza restano visibili. Effetti solo leggeri (ingresso in sequenza, barre e anelli che si riempiono), spenti con "riduci animazioni".
 
 ## Regole da non rompere
 - **Una sessione settimanale conta solo se lanciata con "Inizia sessione"** e viene salvata per intero alla fine; "Ricomincia da zero" (`discardSession`) annulla XP e serie fatti dentro. Gli esercizi fatti da soli non contano per la settimana.
@@ -55,7 +57,7 @@ Contiene screenshot e materiale di riferimento dell'utente (es. screen dal telef
 
 ## Deploy
 Push su `main` → GitHub Pages ripubblica in ~1 minuto. L'utente ha autorizzato il push su `origin main` a ogni parte importante, così la vede sul telefono (mai `--force`).
-**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v28`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
+**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v29`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
 Sul telefono: Chrome → scrivi l'URL `paoloalborno.github.io/app_palestra` nella barra → ⋮ → "Installa app".
 Se compare solo "Aggiungi a schermata Home": si sta usando l'app GitHub / un altro browser / incognito, oppure la pagina del repo invece del sito.
 

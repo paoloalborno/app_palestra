@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v28';
+const CACHE = 'palestra-v29';
 const ASSETS = [
   './',
   'index.html',
@@ -46,6 +46,7 @@ const ASSETS = [
   'js/ui/cycle.js',
   'js/ui/goal.js',
   'js/ui/disclaimer.js',
+  'js/ui/fx.js',
   'js/ui/dialog.js',
   'js/ui/dom.js',
   'js/ui/icons.js',

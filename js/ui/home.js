@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { icon } from './icons.js';
 import { ring } from './ring.js';
+import { countUp } from './fx.js';
 import { mascot } from './mascot.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
@@ -41,7 +42,7 @@ function levelBlock(profile) {
     h('div', { class: 'level-body' },
       h('div', { class: 'level-title' }, titleForLevel(name, lv.level)),
       extra && h('div', { class: 'small-title' }, 'Il costante'),
-      h('small', {}, h('b', {}, lv.into), ' / ' + lv.needed + ' XP · livello ' + (lv.level + 1) + ' tra ' + (lv.needed - lv.into) + ' XP')));
+      h('small', {}, h('b', {}, countUp(lv.into)), ' / ' + lv.needed + ' XP')));
 }
 
 function weekBlock(profile, now) {
@@ -54,7 +55,7 @@ function weekBlock(profile, now) {
     h('div', { class: 'ph' }, h('h2', {}, 'Questa settimana'),
       h('div', { class: 'streak', title: 'Settimane perfette di fila' }, icon('flame', { size: 20 }), w.streak)),
     h('div', { class: 'wk' }, pill(st.A, 'A'), pill(st.B, 'B')),
-    w.shields ? h('div', { class: 'small' }, icon('shield', { size: 15 }), ' Scudo pronto: copre una settimana di pausa') : null);
+    w.shields ? h('span', { class: 'chip shield', title: 'Copre una settimana di pausa' }, icon('shield', { size: 14, stroke: 2.4 }), 'Scudo pausa pronto') : null);
 }
 
 function cycleBlock(profile, ctx, now) {
@@ -64,7 +65,9 @@ function cycleBlock(profile, ctx, now) {
   if (!c) {
     return h('div', { class: 'pblock' },
       h('h2', {}, 'Il mese'),
-      h('p', { class: 'sub' }, '4 settimane, 8 sessioni: un traguardo da raggiungere.'),
+      h('div', { class: 'row' },
+        h('span', { class: 'chip' }, icon('calendar', { size: 14, stroke: 2.4 }), '4 settimane'),
+        h('span', { class: 'chip' }, icon('trophy', { size: 14, stroke: 2.4 }), '8 sessioni')),
       h('button', { class: 'btn', onclick: go }, 'Inizia il mese'));
   }
   const { done, goal } = cycleProgress(profile, c);
@@ -73,8 +76,8 @@ function cycleBlock(profile, ctx, now) {
   return h('div', { class: 'pblock clickable', onclick: go },
     h('div', { class: 'ph' }, h('h2', {}, 'Il mese'), h('span', { class: 'display' }, done + '/' + goal)),
     h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: 'width:' + Math.min(100, Math.round((done / goal) * 100)) + '%' })),
-    c.personalGoal ? h('div', { class: 'small' }, 'Obiettivo: ' + c.personalGoal) : null,
-    note && h('div', { class: 'note' }, note),
+    c.personalGoal ? h('div', { class: 'small with-ico' }, icon('target', { size: 16 }), c.personalGoal) : null,
+    note && h('div', { class: 'note with-ico' }, icon('heart', { size: 18 }), note),
     canClose && h('button', { class: 'btn primary', onclick: e => { e.stopPropagation(); go(); } }, 'Chiudi il mese'));
 }
 
@@ -95,9 +98,11 @@ function sessionTile(s, next, name, ctx) {
       h('span', { class: 'tile-title' }, s.title),
       h('span', { class: 'tile-meta' },
         h('span', {}, icon('clock', { size: 15, stroke: 1.8 }), '≈ ' + mins + ' min'),
-        h('span', {}, icon('dumbbell', { size: 15, stroke: 1.8 }), 'Manubri nella ' + (s.dumbbellPart === 'first' ? '1ª' : '2ª') + ' parte'))),
+        h('span', { class: 'halves', role: 'img', 'aria-label': 'Manubri nella ' + (s.dumbbellPart === 'first' ? '1ª' : '2ª') + ' parte' },
+          icon('dumbbell', { size: 15, stroke: 1.8 }),
+          ...['first', 'second'].map(b => h('i', { class: s.dumbbellPart === b ? 'on' : '' }, b === 'first' ? '1ª' : '2ª'))))),
     h('span', { class: 'tile-go' }, icon('next', { size: 20, stroke: 2 })),
-    isNext && h('span', { class: 'tile-couple' }, 'In coppia: fate la stessa sessione insieme'));
+    isNext && h('span', { class: 'tile-couple' }, icon('users', { size: 18, stroke: 1.8 }), 'Fatela insieme'));
 }
 
 export function mount(root, ctx) {

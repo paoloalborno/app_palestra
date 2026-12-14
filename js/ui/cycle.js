@@ -3,7 +3,9 @@ import { h } from './dom.js';
 import { launchConfetti } from './confetti.js';
 import { medalIcon, TIER_LABEL } from './medals.js';
 import { icon } from './icons.js';
-import { startCycle, closeCycle, cycleProgress, cycleSummary, evaluateMedals, MEDALS } from '../gamification.js';
+import { ring } from './ring.js';
+import { countUp } from './fx.js';
+import { startCycle, closeCycle, cycleProgress, cycleSummary, cycleWeekCounts, evaluateMedals, MEDALS } from '../gamification.js';
 import { mainIds } from './session.js';
 import { weekStart, addWeeks } from '../time.js';
 
@@ -19,7 +21,7 @@ export function gentleNote(profile, cycle, today) {
   const prev = addWeeks(weekStart(today), -1);
   if (prev < cycle.startWeek) return null;
   const had = profile.sessions.some(s => weekStart(new Date(s.at)) === prev);
-  return had ? null : 'Settimana scorsa è stata di pausa: nessun problema. Si riparte con calma, una sessione alla volta. 💪';
+  return had ? null : 'Settimana scorsa è stata di pausa: nessun problema. Si riparte con calma, una sessione alla volta.';
 }
 
 async function copyText(text) {
@@ -71,6 +73,23 @@ function ceremony(root, ctx, name, cycleId) {
     h('button', { class: 'link', onclick: () => ctx.nav('#/p/' + name) }, 'Torna alla home')));
 }
 
+/** Campo con icona accanto al titolo. */
+const field = (ico, label, input) => h('label', { class: 'field' }, h('span', { class: 'field-t' }, icon(ico, { size: 18 }), label), input);
+
+/** Le 4 settimane, ciascuna con i suoi 2 pallini (sessione fatta = pieno). */
+function weekGrid(profile, c, today) {
+  const now = weekStart(today);
+  return h('div', { class: 'weeks' }, ...cycleWeekCounts(profile, c).map((n, i) => h('div', {
+    class: 'week' + (addWeeks(c.startWeek, i) === now ? ' now' : ''), 'aria-label': 'Settimana ' + (i + 1) + ': ' + n + ' sessioni',
+  },
+    h('div', { class: 'dots' }, ...[0, 1].map(k => h('span', { class: 'wdot' + (k < n ? ' on' : '') }, k < n ? icon('check', { size: 14, stroke: 3.2 }) : null))),
+    h('span', { class: 'week-t' }, 'Sett. ' + (i + 1)))));
+}
+
+const goalRow = (ico, label, value) => h('div', { class: 'goal-row' },
+  h('span', { class: 'ico-disc' }, icon(ico, { size: 22 })),
+  h('div', {}, h('div', { class: 'gcol-t' }, label), h('div', { class: 'session-title' }, value)));
+
 function setupScreen(root, ctx, name, profile) {
   const last = [...profile.cycles].reverse().find(c => c.closedAt);
   const goal = h('input', { type: 'number', min: 1, max: 8, value: 8, inputmode: 'numeric', id: 'goal-sessions' });
@@ -83,11 +102,14 @@ function setupScreen(root, ctx, name, profile) {
   };
   root.replaceChildren(h('div', { class: 'screen' },
     h('h1', {}, 'Inizia il mese'),
-    h('p', { class: 'sub' }, '4 settimane di allenamento, fino a 8 sessioni. Scegli un traguardo e un premio vero.'),
-    h('label', { class: 'field' }, h('span', {}, 'Sessioni da fare nel mese'), goal),
-    h('label', { class: 'field' }, h('span', {}, 'Il tuo obiettivo personale'), personal),
-    h('label', { class: 'field' }, h('span', {}, 'Il premio (quello vero!)'), reward),
-    h('button', { class: 'btn primary start', onclick: begin }, 'Inizia'),
+    h('div', { class: 'row' },
+      h('span', { class: 'chip' }, icon('calendar', { size: 14, stroke: 2.4 }), '4 settimane'),
+      h('span', { class: 'chip' }, icon('dumbbell', { size: 14, stroke: 2.4 }), '8 sessioni'),
+      h('span', { class: 'chip' }, icon('gift', { size: 14, stroke: 2.4 }), 'un premio vero')),
+    field('target', 'Sessioni da fare', goal),
+    field('star', 'Obiettivo personale', personal),
+    field('gift', 'Premio', reward),
+    h('button', { class: 'btn primary start', onclick: begin }, icon('play', { size: 20 }), 'Inizia'),
     last && h('h2', { class: 'section' }, 'Il mese scorso'),
     last && trophyBlock(last, cycleSummary(profile, last))));
 }
@@ -96,19 +118,24 @@ function statusScreen(root, ctx, name, profile, c, st) {
   const { done, goal } = cycleProgress(profile, c);
   const canClose = st === 'ended' || done >= goal;
   const note = gentleNote(profile, c, new Date());
+  const from = new Date(c.startWeek + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
   root.replaceChildren(h('div', { class: 'screen' },
     h('h1', {}, 'Il mese'),
-    h('div', { class: 'card' },
-      h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: 'width:' + Math.min(100, Math.round((done / goal) * 100)) + '%' })),
-      h('div', { class: 'big' }, done + '/' + goal + ' sessioni'),
-      c.personalGoal && h('div', {}, 'Obiettivo: ', h('strong', {}, c.personalGoal)),
-      c.reward && h('div', {}, 'Premio: ', h('strong', {}, c.reward)),
-      h('div', { class: 'small' }, 'Dal ' + c.startWeek + ' · 4 settimane')),
-    note && h('p', { class: 'note' }, note),
-    st === 'ended' && h('p', { class: 'sub' }, 'Le 4 settimane sono finite: chiudiamo il mese e vediamo il trofeo.'),
+    h('div', { class: 'month-ring', 'aria-label': done + ' sessioni su ' + goal },
+      ring({ value: done, max: goal, size: 208, stroke: 10 },
+        h('span', { class: 'month-num' }, countUp(done), h('small', {}, '/' + goal)),
+        h('span', { class: 'gcol-t' }, 'sessioni'))),
+    h('section', { class: 'card' },
+      weekGrid(profile, c, new Date()),
+      h('div', { class: 'small center-t' }, 'Dal ' + from)),
+    (c.personalGoal || c.reward) && h('section', { class: 'card' },
+      c.personalGoal && goalRow('target', 'Obiettivo', c.personalGoal),
+      c.reward && goalRow('gift', 'Premio', c.reward)),
+    note && h('p', { class: 'note with-ico' }, icon('heart', { size: 20 }), note),
+    st === 'ended' && h('p', { class: 'note with-ico' }, icon('trophy', { size: 20 }), 'Le 4 settimane sono finite: vediamo il trofeo.'),
     canClose
-      ? h('button', { class: 'btn primary start', onclick: () => ceremony(root, ctx, name, c.id) }, 'Chiudi il mese')
-      : h('p', { class: 'small' }, 'Il mese si chiude da solo alla fine della quarta settimana, o prima se raggiungi l\'obiettivo.')));
+      ? h('button', { class: 'btn primary start', onclick: () => ceremony(root, ctx, name, c.id) }, icon('trophy', { size: 20 }), 'Chiudi il mese')
+      : h('p', { class: 'small with-ico' }, icon('clock', { size: 18 }), 'Si chiude dopo la 4ª settimana, o appena raggiungi l\'obiettivo.')));
 }
 
 export function mount(root, ctx) {

@@ -78,10 +78,10 @@ export function mount(root, ctx) {
     h('h2', {}, 'Come si fa'),
     h('ol', { class: 'cues' }, ...ex.cues.map(c => h('li', {}, c))),
     h('h2', {}, 'Errori comuni'),
-    h('ul', {}, ...ex.mistakes.map(m => h('li', {}, m))),
+    h('ul', { class: 'mistakes' }, ...ex.mistakes.map(m => h('li', { class: 'with-ico' }, icon('close', { size: 18, stroke: 2.6 }), h('span', {}, m)))),
     (ex.easier || ex.harder) && h('div', { class: 'card' },
-      ex.easier && h('div', {}, h('strong', {}, 'Più facile: '), ex.easier),
-      ex.harder && h('div', {}, h('strong', {}, 'Più difficile: '), ex.harder)));
+      ex.easier && h('div', { class: 'with-ico' }, icon('minus', { size: 18, stroke: 2.6 }), h('span', {}, h('strong', {}, 'Più facile: '), ex.easier)),
+      ex.harder && h('div', { class: 'with-ico' }, icon('plus', { size: 18, stroke: 2.6 }), h('span', {}, h('strong', {}, 'Più difficile: '), ex.harder))));
 
   const screen = h('div', { class: 'screen exercise', 'data-phase': 'ready' },
     topBar, figBox,
@@ -131,7 +131,8 @@ export function mount(root, ctx) {
     const guidedNow = ex.mode === 'time' || guided;
     screen.dataset.phase = paused ? 'pause' : s.phase;
     modeBtn.hidden = ex.mode === 'time' || s.phase !== 'ready';
-    modeBtn.textContent = guided ? 'Modo: guidato (tocca per manuale)' : 'Modo: manuale (tocca per guidato)';
+    modeBtn.replaceChildren(icon('swap', { size: 16 }), guided ? ' Guidato' : ' Manuale');
+    modeBtn.setAttribute('aria-label', guided ? 'Modo guidato, tocca per manuale' : 'Modo manuale, tocca per guidato');
     mainBtn.replaceChildren(icon(s.phase === 'ready' || paused ? 'play' : 'pause', { size: 24 }), s.phase === 'ready' ? 'Avvia' : paused ? 'Riprendi' : 'Pausa');
     controls.replaceChildren();
     if (s.phase === 'ready') controls.append(mainBtn);

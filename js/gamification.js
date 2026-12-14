@@ -124,6 +124,38 @@ export function evaluateMedals(p, allMainIds, now) {
   return { profile: q, newMedals };
 }
 
+/** Quanto manca a una medaglia: {value, target} verso il prossimo grado (o 1/1 se si fa in un colpo solo). */
+export function medalProgress(p, m, allMainIds, now) {
+  const step = (value, steps) => {
+    const target = steps.find(t => value < t) ?? steps[steps.length - 1];
+    return { value: Math.min(value, target), target };
+  };
+  const got = !!p.medals[m.id];
+  const done = n => ({ value: n, target: n });
+  if (m.id === 'sessions') return step(p.sessions.length, [5, 10, 25]);
+  if (m.id === 'streak') return step(p.weekly.streak, [2, 4, 8]);
+  if (m.id === 'perfect-week') {
+    if (got) return done(2);
+    const w = weekStatus(p, weekStart(now));
+    return { value: Number(w.A) + Number(w.B), target: 2 };
+  }
+  if (m.id === 'explorer') {
+    if (got) return done(allMainIds.length);
+    return { value: allMainIds.filter(id => p.tried.includes(id)).length, target: allMainIds.length };
+  }
+  if (got) return done(1);
+  if (m.id === 'cycle-complete') {
+    const c = p.cycles.find(x => !x.closedAt);
+    if (c) { const { done: n, goal } = cycleProgress(p, c); return { value: Math.min(n, goal), target: goal }; }
+  }
+  return { value: m.check(p, { allMainIds }) ? 1 : 0, target: 1 };
+}
+
+/** Sessioni fatte in ciascuna delle 4 settimane del ciclo. */
+export function cycleWeekCounts(p, c) {
+  return cycleWeeks(c.startWeek).map(w => p.sessions.filter(s => weekStart(new Date(s.at)) === w).length);
+}
+
 // ---------------------------------------------------------------- cicli di 4 settimane
 
 /** Avvia un ciclo (se non esiste già uno con la stessa settimana di partenza). */
