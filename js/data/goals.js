@@ -8,9 +8,13 @@ const calorie = { id: 'calorie', label: 'Calorie bruciate nelle sessioni', unit:
 const forza = { id: 'forza', label: 'Carichi sollevati', unit: '%', low: 5, high: 15, tol: 3,
   how: "L'app confronta i kg dell'inizio del mese con quelli di adesso." };
 
+/** Premi tra cui scegliere all'inizio del mese: il primo è quello già selezionato. */
+export const REWARDS = ['Una pizza insieme', 'Una cena fuori', 'Serata cinema', 'Un gelato', 'Un capo sportivo nuovo', 'Un massaggio', 'Una gita insieme'];
+
 export const GOALS = {
   TOPINO: {
     headline: 'Mettere massa e migliorare la postura, con costanza e senza fretta.',
+    personalGoal: '10 piegamenti di fila',
     assumptions: COMMON_ASSUMPTIONS + ' Per mettere massa servono anche abbastanza calorie e proteine.',
     rows: [
       calorie,
@@ -25,6 +29,7 @@ export const GOALS = {
   },
   ROSPOLA: {
     headline: 'Tonificare e perdere un po\' di grasso, in modo graduale.',
+    personalGoal: 'Plank di 45 secondi',
     assumptions: COMMON_ASSUMPTIONS + ' Il grasso dipende soprattutto dall\'alimentazione: l\'allenamento da solo ne toglie poco, circa 0,2–0,3 kg al mese.',
     rows: [
       calorie,

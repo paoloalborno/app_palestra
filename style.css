@@ -239,6 +239,8 @@ ol.cues li::before { content: counter(cue); font-family: var(--display); font-we
 .field { display: flex; flex-direction: column; gap: .4rem; font-weight: 600; font-size: .93rem; }
 .field { min-width: 0; }
 .field input { width: 100%; min-width: 0; min-height: 3.2rem; border-radius: var(--r-inner); border: 1px solid var(--hair2); background: var(--s1); padding: 0 1rem; font-weight: 400; }
+.field select { width: 100%; min-width: 0; min-height: 3.2rem; border-radius: var(--r-inner); border: 1px solid var(--hair2); background: var(--s1); color: var(--text); padding: 0 .75rem; font: inherit; font-weight: 400; color-scheme: dark; }
+.field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field input::placeholder { color: #66666f; }
 .summary { text-align: left; white-space: pre-wrap; font: .8rem/1.4 ui-monospace, monospace; background: var(--bg); border: 1px solid var(--hair); padding: .8rem; border-radius: .7rem; max-height: 14rem; overflow: auto; user-select: text; }

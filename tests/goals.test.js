@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { countSessions, sessionCalories, cycleCalories, expectedFor, strengthChange, judge, parseMeasure } from '../js/goals.js';
-import { GOALS } from '../js/data/goals.js';
+import { GOALS, REWARDS } from '../js/data/goals.js';
 import { validateGoals } from '../js/data/schema.js';
 
 test('sessionCalories: MET 3.5–5.0 × peso × ore, arrotondate', () => {
@@ -54,6 +54,15 @@ test('parseMeasure: virgola ok, vuoti, zero, negativi, fuori scala e testo → n
   for (const t of ['', '   ', '0', '-3', '500', '19.9', 'abc', '7 2', '72,5,1']) assert.equal(parseMeasure(t, 'weight'), null, JSON.stringify(t));
   assert.equal(parseMeasure('20', 'waist'), null);       // vita sotto 30
   assert.equal(parseMeasure('300', 'waist'), null);
+});
+test('mese: ogni profilo ha un obiettivo personale preimpostato e i premi a scelta sono distinti', () => {
+  for (const name of ['TOPINO', 'ROSPOLA']) {
+    const g = GOALS[name].personalGoal;
+    assert.ok(typeof g === 'string' && g.trim().length > 0 && g.length <= 80, name);
+  }
+  assert.ok(REWARDS.length >= 4);
+  assert.equal(new Set(REWARDS).size, REWARDS.length);
+  assert.ok(REWARDS.every(r => r.trim().length > 0 && r.length <= 80));
 });
 test('GOALS: dati validi per entrambi i profili', () => {
   assert.deepEqual(validateGoals(GOALS), []);

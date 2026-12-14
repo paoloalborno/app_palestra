@@ -5,6 +5,7 @@ import { medalIcon, TIER_LABEL } from './medals.js';
 import { icon } from './icons.js';
 import { ring } from './ring.js';
 import { countUp } from './fx.js';
+import { GOALS, REWARDS } from '../data/goals.js';
 import { startCycle, closeCycle, cycleProgress, cycleSummary, cycleWeekCounts, evaluateMedals, MEDALS } from '../gamification.js';
 import { mainIds } from './session.js';
 import { weekStart, addWeeks } from '../time.js';
@@ -93,11 +94,11 @@ const goalRow = (ico, label, value) => h('div', { class: 'goal-row' },
 function setupScreen(root, ctx, name, profile) {
   const last = [...profile.cycles].reverse().find(c => c.closedAt);
   const goal = h('input', { type: 'number', min: 1, max: 8, value: 8, inputmode: 'numeric', id: 'goal-sessions' });
-  const personal = h('input', { type: 'text', placeholder: 'Es. 10 piegamenti di fila', id: 'goal-personal', maxlength: 80 });
-  const reward = h('input', { type: 'text', placeholder: 'Es. una pizza insieme', id: 'goal-reward', maxlength: 80 });
+  const personal = h('input', { type: 'text', value: GOALS[name].personalGoal, id: 'goal-personal', maxlength: 80 });
+  const reward = h('select', { id: 'goal-reward' }, ...REWARDS.map(r => h('option', { value: r }, r)));
   const begin = () => {
     const n = Math.min(8, Math.max(1, parseInt(goal.value, 10) || 8));
-    ctx.store.updateProfile(name, p => startCycle(p, { startWeek: weekStart(new Date()), goalSessions: n, personalGoal: personal.value.trim(), reward: reward.value.trim() }));
+    ctx.store.updateProfile(name, p => startCycle(p, { startWeek: weekStart(new Date()), goalSessions: n, personalGoal: personal.value.trim(), reward: reward.value }));
     ctx.nav('#/p/' + name, { replace: true });
   };
   root.replaceChildren(h('div', { class: 'screen' },
