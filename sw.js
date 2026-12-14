@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v33';
+const CACHE = 'palestra-v34';
 const ASSETS = [
   './',
   'index.html',
@@ -63,6 +63,9 @@ const ASSETS = [
   'js/ui/session.js',
   'js/ui/settings.js',
   'js/ui/tools.js',
+  'js/ui/xmas.js',
+  'js/data/natale.js',
+  'js/season.js',
 ];
 
 self.addEventListener('install', e => {

@@ -4,6 +4,9 @@ import { ring } from './ring.js';
 import { countUp } from './fx.js';
 import { crest, pieceThumb } from './crest.js';
 import { TROFEI_SESSIONE } from '../data/collection.js';
+import { XMAS_STICKERS } from '../data/natale.js';
+import { inXmas, xmasCount, bestXmasCount, SEASON_THEMES } from '../season.js';
+import { tree } from './xmas.js';
 import { collectionState } from '../gamification.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
@@ -97,6 +100,22 @@ function collectionRow(profile, name, ctx) {
     h('span', { class: 'chip' }, s.unlocked + ' / ' + TROFEI_SESSIONE.length));
 }
 
+/** A Natale la riga della collezione mostra l'albero: cosa appende la prossima sessione e quanto manca al prossimo tema. */
+function treeRow(profile, name, ctx, now) {
+  const count = xmasCount(profile.sessions, now);
+  const next = XMAS_STICKERS[count];
+  const theme = SEASON_THEMES.find(t => bestXmasCount(profile.sessions) < t.need);
+  const missing = theme && theme.need - count;
+  return h('button', { class: 'collect xmas', onclick: () => ctx.nav('#/p/' + name + '/medals') },
+    tree(count, { width: 84 }),
+    h('span', { class: 'collect-main' },
+      h('span', { class: 'gcol-t' }, next ? 'La prossima sessione appende' : 'Albero completo'),
+      h('span', { class: 'session-title' }, next ? next.name : 'Buone feste!'),
+      theme && h('span', { class: 'small' }, theme.name + ': ancora ' + missing),
+      h('span', { class: 'bar' }, h('span', { class: 'bar-fill', style: 'width:' + Math.round((Math.min(count, XMAS_STICKERS.length) / XMAS_STICKERS.length) * 100) + '%' }))),
+    h('span', { class: 'chip' }, Math.min(count, XMAS_STICKERS.length) + ' / ' + XMAS_STICKERS.length));
+}
+
 /** Livello, settimana e mese in un solo pannello, separati da linee sottili. */
 function progressPanel(profile, ctx, now) {
   const framed = unlockedAt(levelForXp(profile.xp).level).some(u => u.kind === 'frame' && u.id === 'oro');
@@ -134,7 +153,7 @@ export function mount(root, ctx) {
       h('div', {}, h('div', { class: 'small' }, greeting(now)), h('h1', {}, name)),
       h('button', { class: 'emblem-btn crest-btn', 'aria-label': 'Cambia profilo', onclick: () => ctx.nav('#/?change=1') }, crest(name, profile.sessions.length, { size: 112, draw: true }))),
     h('p', { class: 'lede' }, coachLine(profile, next, ip, now)),
-    collectionRow(profile, name, ctx),
+    inXmas(now) ? treeRow(profile, name, ctx, now) : collectionRow(profile, name, ctx),
     ip && h('div', { class: 'resume' },
       h('button', { class: 'resume-main', onclick: () => ctx.nav('#/p/' + name + '/s/' + ip.sessionType) },
         h('span', { class: 'pulse' }), 'Riprendi la sessione ' + ip.sessionType + ' · ' + ip.doneIds.length + (ip.doneIds.length === 1 ? ' esercizio fatto' : ' esercizi fatti')),

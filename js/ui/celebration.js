@@ -5,6 +5,9 @@ import { medalIcon, tierDot, TIER_LABEL } from './medals.js';
 import { icon } from './icons.js';
 import { crest } from './crest.js';
 import { TROFEI_SESSIONE } from '../data/collection.js';
+import { XMAS_STICKERS } from '../data/natale.js';
+import { inXmas, xmasCount, themesJustUnlocked } from '../season.js';
+import { sticker, tree } from './xmas.js';
 import { MEDALS, UNLOCKS, levelForXp, titleForLevel, cycleProgress, collectionState } from '../gamification.js';
 
 /** r = {name, sid, gained, medals:[{id,tier}], levelBefore, levelAfter, durationSec} */
@@ -16,11 +19,26 @@ export function mount(root, ctx, r) {
   const cycle = profile.cycles.find(c => !c.closedAt);
   const minutes = Math.max(1, Math.round(r.durationSec / 60));
   const col = collectionState(profile.sessions.length, TROFEI_SESSIONE.length);
+  const last = profile.sessions[profile.sessions.length - 1];
+  const day = last ? new Date(last.at) : new Date();
+  const xmas = inXmas(day);
+  const count = xmas ? xmasCount(profile.sessions, day) : 0;
+  const added = xmas ? XMAS_STICKERS[count - 1] : null;
+  const themes = xmas ? themesJustUnlocked(profile.sessions) : [];
+  const useTheme = (b, id) => {
+    ctx.store.updateProfile(r.name, p => ({ ...p, theme: id }));
+    document.body.dataset.theme = id;
+    b.textContent = 'In uso';
+  };
   const stop = launchConfetti();
   root.replaceChildren(h('div', { class: 'screen celebration' },
     h('h1', {}, 'Sessione completata!'),
-    h('div', { class: 'party' }, crest(r.name, profile.sessions.length, { size: 232, draw: true })),
-    h('div', { class: 'reveal' },
+    h('div', { class: 'party' }, xmas ? tree(count, { width: 300, draw: true }) : crest(r.name, profile.sessions.length, { size: 232, draw: true })),
+    xmas ? h('div', { class: 'reveal' },
+      added && sticker(added.id, 96),
+      h('span', { class: 'chip bells' }, icon('gift', { size: 14, stroke: 2.4 }), added ? 'Nuovo addobbo ' + count + ' / ' + XMAS_STICKERS.length : 'Albero completo'),
+      h('div', { class: 'big' }, added ? added.name : 'Buone feste!'))
+    : h('div', { class: 'reveal' },
       h('span', { class: 'chip bells' }, icon('gift', { size: 14, stroke: 2.4 }), col.extra ? 'Collezione completa' : 'Nuovo pezzo ' + col.unlocked + ' / ' + TROFEI_SESSIONE.length),
       h('div', { class: 'big' }, col.extra ? 'Un punto in più sullo stemma' : TROFEI_SESSIONE[col.newest].name)),
     h('div', { class: 'xp-gain' }, '+' + r.gained + ' XP'),
@@ -28,6 +46,9 @@ export function mount(root, ctx, r) {
       h('div', { class: 'ph' }, h('h2', {}, up ? 'Livello ' + lv.level + '!' : 'Livello ' + lv.level), h('span', { class: 'title' }, titleForLevel(r.name, lv.level))),
       h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: 'width:' + Math.round((lv.into / lv.needed) * 100) + '%' })),
       h('div', { class: 'small' }, lv.into + ' / ' + lv.needed + ' XP al prossimo livello')),
+    ...themes.map(t => h('div', { class: 'card unlock-new theme-new' },
+      h('div', {}, icon('gift', { size: 22 }), ' ', h('strong', {}, 'Premio grande: '), t.name),
+      h('button', { class: 'btn primary', onclick: e => useTheme(e.currentTarget, t.id) }, 'Usa subito'))),
     ...unlocked.map(u => h('div', { class: 'card unlock-new' }, h('div', {}, icon('gift', { size: 22 }), ' ', h('strong', {}, 'Sbloccato: '), u.name))),
     r.medals.length > 0 && h('div', { class: 'card' },
       h('div', { class: 'small' }, r.medals.length === 1 ? 'Nuova medaglia' : 'Nuove medaglie'),

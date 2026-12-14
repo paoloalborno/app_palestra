@@ -35,6 +35,7 @@ PWA (Progressive Web App) installabile su Android per due persone che si allenan
 - Esercizio: barra del tempo totale che scende a 0 (`player.progress()`); timer enorme in condensato; il recupero cambia colore della barra e della didascalia.
 - L'utente ha detto prima "troppo da app AI" e poi "troppo cartoonoso, più da palestra premium": niente mascotte con facce, niente colori pastello, niente schede tutte uguali con ombra dura.
 
+- **Premi delle feste** (richiesta dell'utente, 14/12/2026): dal 1° dicembre al 6 gennaio (`js/season.js`) medaglie e trofeo sono **adesivi illustrati a colori** a tema palestra natalizia (`js/data/natale.js`), ogni sessione appende un addobbo all'albero e i premi grandi sono i temi Nevicata e Natale. Qui colore e facce sono voluti: non "correggerli" verso lo stile a linea. Il resto dell'app e gli emblemi dei profili restano sobri.
 - **Meno testo, più grafica** (richiesta dell'utente): dove una schermata ha troppo testo usare icone o elementi grafici nello stile; le spiegazioni si piegano (`<details>`), le avvertenze di salute e sicurezza restano visibili. Effetti solo leggeri (ingresso in sequenza, barre e anelli che si riempiono), spenti con "riduci animazioni".
 
 ## Regole da non rompere
@@ -58,7 +59,7 @@ Contiene screenshot e materiale di riferimento dell'utente (es. screen dal telef
 
 ## Deploy
 Push su `main` → GitHub Pages ripubblica in ~1 minuto. L'utente ha autorizzato il push su `origin main` a ogni parte importante, così la vede sul telefono (mai `--force`).
-**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v33`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
+**Prima di ogni push:** `npm test` verde; ogni nuovo file di `js/` o `fonts/` va in `ASSETS` di `sw.js` e si incrementa `CACHE` (ora `palestra-v34`; a ogni sync un numero in più, e lo stesso numero in `js/version.js`).
 Sul telefono: Chrome → scrivi l'URL `paoloalborno.github.io/app_palestra` nella barra → ⋮ → "Installa app".
 Se compare solo "Aggiungi a schermata Home": si sta usando l'app GitHub / un altro browser / incognito, oppure la pagina del repo invece del sito.
 

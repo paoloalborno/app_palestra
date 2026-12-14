@@ -95,4 +95,5 @@ Da fare / non verificato sul telefono reale: aspetto dell'icona maskable su Andr
 ## Aggiornamento v31–v32 (2026-12-14)
 - Mese: obiettivo personale preimpostato per profilo e premio a tendina (`js/data/goals.js`).
 - Collezione di 24 pezzi per lo stemma, uno per sessione (home, fine sessione, Medaglie); oltre i 24 un puntino per sessione.
+- Premi di Natale (v34, 1 dic – 6 gen): adesivi illustrati per medaglie/trofeo, albero con un addobbo a sessione, temi Nevicata (2) e Natale (5). Da decidere con l'utente dopo le feste: tornare sobri (com'è ora) o colore tutto l'anno. Disegni in `js/data/natale.js`, periodo in `js/season.js`.
 - Suoni di inizio più trascinanti (voce `kick`, jingle `start` su "Inizia sessione"). **Da ascoltare sul telefono.**
