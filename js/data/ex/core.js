@@ -111,7 +111,7 @@ export const CORE = [
     easier: 'Muovi solo la gamba o solo il braccio.', harder: 'Sfiora gomito e ginocchio sotto il busto tra una ripetizione e l\'altra.',
     figure: { view: 'side', label: 'Bird dog', highlight: ['core', 'back'], props: [MAT],
       arrows: [{ from: [62, 84], to: [42, 78] }],
-      poses: [quad(78), quad(78, { R: { shoulder: 168, hip: -12, knee: 0, ankle: 60 } })] },
+      poses: [quad(78), quad(78, { R: { shoulder: 168 }, L: { hip: -12, knee: 0, ankle: 60 } })] },
   }),
   ex({
     id: 'superman', name: 'Superman (schiena)', group: 'core', mode: 'reps', tags: [], muscles: ['back', 'core'], tempo: [2, 2, 2],
