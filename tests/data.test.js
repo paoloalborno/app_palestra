@@ -176,15 +176,15 @@ const EXPECTED = {
   },
   ROSPOLA: {
     A: { dumbbellPart: 'second',
-      warmup: ['marcia-sul-posto', 'cerchi-anca', 'attivazione-glutei'],
-      first: ['donkey-kick', 'fire-hydrant', 'marcia-veloce', 'mountain-climber', 'squat-raggiungimento', 'plank', 'bicycle-crunch', 'alzate-gambe'],
-      second: ['squat-goblet', 'ponte-glutei', 'affondo-indietro', 'stacco-rumeno'],
-      cooldown: ['stretch-quadricipiti', 'stretch-glutei', 'posizione-bambino'] },
-    B: { dumbbellPart: 'first',
-      warmup: ['marcia-sul-posto', 'cerchi-spalle', 'cerchi-anca'],
-      first: ['squat-sumo', 'rematore-due-manubri', 'shoulder-press-seduto', 'curl-bicipiti', 'kickback-tricipiti'],
-      second: ['piegamenti', 'affondo-bulgaro', 'marcia-veloce', 'mountain-climber', 'squat-raggiungimento', 'dead-bug', 'plank-laterale', 'russian-twist'],
+      warmup: ['gatto-cammello', 'cerchi-spalle', 'libro-aperto', 'angeli-pavimento'],
+      first: ['dead-bug', 'plank', 'hollow-hold', 'plank-laterale', 'cento', 'alzate-gambe', 'bird-dog', 'superman'],
+      second: ['rematore-due-manubri', 'piegamenti', 'shoulder-press-seduto', 'alzate-laterali', 'alzate-posteriori', 'ytw-prono', 'curl-bicipiti', 'kickback-tricipiti'],
       cooldown: ['stretch-petto', 'stretch-schiena', 'posizione-bambino'] },
+    B: { dumbbellPart: 'first',
+      warmup: ['marcia-sul-posto', 'cerchi-anca', 'attivazione-glutei'],
+      first: ['squat-sumo', 'stacco-rumeno', 'ponte-glutei', 'affondo-indietro'],
+      second: ['ponte-una-gamba', 'abduzione-fianco', 'donkey-kick', 'fire-hydrant', 'abduzione-in-piedi'],
+      cooldown: ['stretch-quadricipiti', 'stretch-glutei', 'posizione-bambino'] },
   },
 };
 test('schede: validatePlan senza errori', () => {
@@ -237,7 +237,7 @@ test('schede: carichi di partenza bassi e nessun salto', () => {
 test('schede: ponte-glutei ha manubri per ROSPOLA e non per TOPINO', () => {
   const kg = (pf, l, b) => sess(pf, l).blocks[b].find(p => p.exerciseId === 'ponte-glutei').startKg;
   assert.equal(kg('TOPINO', 'B', 'first'), null);
-  assert.ok(kg('ROSPOLA', 'A', 'second') > 0);
+  assert.ok(kg('ROSPOLA', 'B', 'first') > 0);
 });
 
 test('schede: ogni esercizio compare una sola volta per sessione (il progresso della sessione si basa sull\'id)', () => {
@@ -293,4 +293,28 @@ test('revisione: estensioni tricipiti sopra la testa dicono di controllare le gh
   assert.ok(t.includes('ghiere'));
   assert.ok(t.includes('collo'));
   assert.equal(e.cues.length, 3);
+});
+
+// ---- Nuova scheda di ROSPOLA (16/12/2026): A = core, braccia, spalle, schiena; B = parte bassa ----
+const LOWER = ['glutes', 'quads', 'hamstrings', 'calves'];
+test('ROSPOLA A: solo addominali, core, braccia, spalle e schiena (niente parte bassa né cardio)', () => {
+  const s = sess('ROSPOLA', 'A');
+  for (const b of ['warmup', 'first', 'second']) for (const p of s.blocks[b]) {
+    const e = BY_ID[p.exerciseId];
+    assert.ok(!e.muscles.some(m => LOWER.includes(m)), e.id + ' lavora la parte bassa');
+    assert.ok(!e.tags.includes('cardio'), e.id);
+  }
+});
+test('ROSPOLA B: nelle parti principali ogni esercizio è per glutei o gambe', () => {
+  const s = sess('ROSPOLA', 'B');
+  for (const p of [...s.blocks.first, ...s.blocks.second]) assert.ok(BY_ID[p.exerciseId].muscles.some(m => LOWER.includes(m)), p.exerciseId);
+});
+test('catalogo 3: i nuovi esercizi esistono, con gruppo, modo e lati giusti', () => {
+  const exp = { 'hollow-hold': ['core', 'time', false], cento: ['core', 'time', false], 'bird-dog': ['core', 'reps', true], superman: ['core', 'reps', false],
+    'ponte-una-gamba': ['main', 'reps', true], 'abduzione-fianco': ['main', 'reps', true], 'abduzione-in-piedi': ['main', 'reps', true] };
+  for (const [id, [group, mode, perSide]] of Object.entries(exp)) {
+    const e = get(id);
+    assert.ok(e, 'manca ' + id);
+    assert.deepEqual([e.group, e.mode, e.perSide], [group, mode, perSide], id);
+  }
 });

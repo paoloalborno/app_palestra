@@ -11,18 +11,12 @@ import { collectionState } from '../gamification.js';
 import { PLANS } from '../data/plans.js';
 import { EXERCISES } from '../data/exercises.js';
 import { estimateMinutes } from '../data/schema.js';
-import { levelForXp, titleForLevel, weekStatus, cycleProgress, unlockedAt } from '../gamification.js';
+import { levelForXp, titleForLevel, weekStatus, nextSessionId, cycleProgress, unlockedAt } from '../gamification.js';
 import { cycleState, gentleNote } from './cycle.js';
 import { weekStart } from '../time.js';
 import { restartSession } from './session.js';
 
 const BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
-
-/** Alternanza A→B in base all'ultima sessione fatta; senza storico parte la A. */
-export function nextSessionId(profile) {
-  const last = [...profile.sessions].sort((a, b) => a.at.localeCompare(b.at)).pop();
-  return last && last.sessionType === 'A' ? 'B' : 'A';
-}
 
 function greeting(now) {
   const hr = now.getHours();
@@ -147,7 +141,7 @@ export function mount(root, ctx) {
   const profile = st.profiles[name];
   const plan = PLANS[name];
   const now = new Date();
-  const next = nextSessionId(profile);
+  const next = nextSessionId(profile, now, plan.byWeek);
   const ip = profile.inProgress;
   root.replaceChildren(h('div', { class: 'screen' },
     h('header', { class: 'home-top' },

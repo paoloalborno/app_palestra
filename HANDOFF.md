@@ -97,3 +97,9 @@ Da fare / non verificato sul telefono reale: aspetto dell'icona maskable su Andr
 - Collezione di 24 pezzi per lo stemma, uno per sessione (home, fine sessione, Medaglie); oltre i 24 un puntino per sessione.
 - Premi di Natale (v34, 1 dic – 6 gen): adesivi illustrati per medaglie/trofeo, albero con un addobbo a sessione, temi Nevicata (2) e Natale (5). Da decidere con l'utente dopo le feste: tornare sobri (com'è ora) o colore tutto l'anno. Disegni in `js/data/natale.js`, periodo in `js/season.js`.
 - Suoni di inizio più trascinanti (voce `kick`, jingle `start` su "Inizia sessione"). **Da ascoltare sul telefono.**
+
+## Aggiornamento v35 (2026-12-16) – nuova scheda di ROSPOLA
+- A "Core, braccia, spalle e schiena" (manubri nella parte 2), B "Glutei, fianchi e gambe" (manubri nella parte 1). Stesso `planId`, carichi e storico conservati.
+- Esercizi nuovi: hollow-hold, cento, bird-dog, superman, ponte-una-gamba, abduzione-fianco, abduzione-in-piedi.
+- Tolti dalla scheda i blocchi cardio (marcia veloce, mountain climber, squat con raggiungimento): restano nel catalogo.
+- La scheda di TOPINO non cambia. **Da provare sul telefono.**

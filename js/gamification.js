@@ -50,6 +50,19 @@ export function weekStatus(p, ws) {
   return { A, B, complete: A && B };
 }
 
+/**
+ * Sessione da proporre. Di norma si alterna A→B dall'ultima fatta; con byWeek (scheda ordinata)
+ * la prima della settimana è sempre la A.
+ */
+export function nextSessionId(p, now = new Date(), byWeek = false) {
+  if (byWeek) {
+    const w = weekStatus(p, weekStart(now));
+    return w.A && !w.B ? 'B' : 'A';
+  }
+  const last = [...p.sessions].sort((a, b) => a.at.localeCompare(b.at)).pop();
+  return last && last.sessionType === 'A' ? 'B' : 'A';
+}
+
 function countWeek(q, ws) {
   const w = q.weekly;
   const gap = w.lastCountedWeek == null ? null : weeksBetween(w.lastCountedWeek, ws);
